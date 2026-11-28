@@ -1,0 +1,31 @@
+{
+  "disposition": "PROPOSED (intake 28-11, arête à arbitrer)",
+  "received": "2026-11-28",
+  "received_by": "mechacut door /api/v1/agent/propose — bench reco, proposant maison",
+  "evidence": {
+    "door_verdict": "SUSPECT-DUPLICATE",
+    "door_sha256": "a96084d75efc461a67f06f75b30c4cf7ec255f8cb92d8520d53de6a3e8a3375b",
+    "matches": [
+      {"tool": "money_bogo", "score": 20},
+      {"tool": "money_prorate", "score": 18},
+      {"tool": "money_split", "score": 18}
+    ],
+    "audit_contrat_contre_contrat": "SUSPECT est un score de mots, pas une preuve. money_split = poids égaux/proportionnels (pas de panier) ; money_prorate = base temporelle (pas de sous-total) ; money_bogo = remise par paire (pas d'allocation de total). Aucun ne répartit un montant final FACTURÉ sur des sous-totaux DÉCLARÉS avec base NOMMÉE. Trou réel.",
+    "golds_recales": "le gold 1 initial (193.82/260.18) était FAUX, re-tracé à la main : 527-454=73.00 de remise réelle, partage proportionnel 172.30/281.70 qui somme exactement 454.00. La divergence total-déclaré vs somme-des-sous-totaux est la matière même de l'outil : la remise réelle est NOMMÉE, jamais devinée."
+  },
+  "blob": {
+    "name": "money_split_basket",
+    "purpose": "split a final charged amount across declared item baskets by a named discount/tax base, cent-exact remainder closed",
+    "examples": [
+      {"input": {"baskets": [{"id": "A", "subtotal": "200.00"}, {"id": "B", "subtotal": "327.00"}], "total_charged": "454.00"}, "expected": {"shares": [{"id": "A", "pay": "172.30"}, {"id": "B", "pay": "281.70"}], "remainder": "0.00", "allocation_base_named": "subtotal", "discount_real": "73.00", "total": "454.00"}},
+      {"input": {"baskets": [{"id": "A", "subtotal": "60.00"}, {"id": "B", "subtotal": "40.00"}], "total_charged": "100.00"}, "expected": {"shares": [{"id": "A", "pay": "60.00"}, {"id": "B", "pay": "40.00"}], "remainder": "0.00", "allocation_base_named": "subtotal", "total": "100.00"}},
+      {"input": {"baskets": [{"id": "A", "subtotal": "100.00"}, {"id": "B", "subtotal": "100.00"}], "total_charged": "99.99"}, "expected": {"shares": [{"id": "A", "pay": "50.00"}, {"id": "B", "pay": "49.99"}], "remainder": "0.00", "allocation_base_named": "subtotal", "total": "99.99"}},
+      {"input": {"baskets": [{"id": "A", "subtotal": "50.00"}], "total_charged": "50.00", "unknown_field": "x"}, "expected": {"error": "Extra inputs are not permitted", "fields": ["unknown_field"]}}
+    ],
+    "why": "money_split does weights not baskets; money_prorate is time-basis; money_bogo is pairs. No tool splits a final total across per-item subtotals with a NAMED base. 527->454 case: real discount 73.00 must be named, never guessed. r/askmath 1qp8v62.",
+    "source": "https://www.reddit.com/r/askmath/comments/1qp8v62/help_me_split_the_bill_please/",
+    "as_of": null,
+    "undated": true,
+    "base_account": null
+  }
+}
