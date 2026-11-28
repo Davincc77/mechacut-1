@@ -1,0 +1,36 @@
+{
+  "disposition": "PROPOSED (intake 28-11, arête à arbitrer)",
+  "received": "2026-11-28",
+  "received_by": "mechacut door /api/v1/agent/propose — relevé scout qualifié TRUE GAP, proposant maison",
+  "evidence": {
+    "door_verdict": "SUSPECT-DUPLICATE",
+    "door_sha256": "7f6e1e91862c11f0f3de2d0d82bbee4c53d08f80f90be95a5333d6fed5363a62",
+    "matches": [
+      {"tool": "pep440_sort", "score": 22},
+      {"tool": "semver_parse", "score": 16},
+      {"tool": "json_coerce", "score": 12}
+    ],
+    "audit_contrat_contre_contrat": "SUSPECT est un score de mots. pep440_sort = grammaire Python (refuse les versions semver) ; semver_parse = parse UNE version concrète, pas de notion de range ; json_coerce = outil générique de cast. Aucun ne répond « does V satisfy R ». semver_sort REFUSE ^1.2.3 comme « invalid semver » (rejoué live 400) ; semver_parse (rejoué live 200) ne porte pas de champ range. TRUE GAP confirmé.",
+    "golds": "8 golds + 1 refus de frontière, repris verbatim de l'artifact scout sources/semver-satisfies-candidate-2026-11-28.json (sha 23939559...), semver.org 2.0.0 Ranges."
+  },
+  "blob": {
+    "name": "semver_satisfies",
+    "purpose": "does a semver version satisfy a range: caret, tilde, comparators, unions, x-ranges, prerelease excluded unless named",
+    "examples": [
+      {"input": {"version": "1.2.3", "range": "^1.2.3"}, "expected": {"satisfies": true}},
+      {"input": {"version": "2.0.0", "range": "^1.2.3"}, "expected": {"satisfies": false}},
+      {"input": {"version": "1.9.0", "range": "~1.8.5"}, "expected": {"satisfies": false}},
+      {"input": {"version": "1.8.9", "range": "~1.8.5"}, "expected": {"satisfies": true}},
+      {"input": {"version": "1.2.3", "range": ">=1.0.0 <2.0.0"}, "expected": {"satisfies": true}},
+      {"input": {"version": "1.2.3", "range": ">=1.0.0 <2.0.0 || ^3.0.0"}, "expected": {"satisfies": true}},
+      {"input": {"version": "1.2.3-beta.1", "range": "^1.2.3"}, "expected": {"satisfies": false}},
+      {"input": {"version": "1.2.3", "range": "1.2.x"}, "expected": {"satisfies": true}},
+      {"input": {"version": "not.a.version", "range": "^1.2.3"}, "expected": {"error": "invalid_input", "fields": ["version"]}}
+    ],
+    "why": "semver_sort refuses ranges as invalid semver; semver_parse has no range concept; pep440_sort is Python grammar. No tool answers does-V-satisfy-R membership. Recurring for every dependency pin audit.",
+    "source": "https://semver.org/spec/v2.0.0.html",
+    "as_of": null,
+    "undated": true,
+    "base_account": null
+  }
+}
