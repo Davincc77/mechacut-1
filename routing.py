@@ -810,6 +810,11 @@ TABLE = (
      "sort versions by precedence not alphabet: 10 > 2, pre < release",
      "sort versions latest newest release semver order changelog "
      "trier versions dernier order release"),
+    ("semver_satisfies", "/api/v1/semver/satisfies", "code",
+     "does a version satisfy a range: caret tilde comparators union x-range",
+     "satisfies range caret tilde comparator union prerelease constraint "
+     "compatible dep dependency pin resolve match version ranges semver "
+     "^ ~ >= consigne satisfait intervalle compatible dependance"),
     ("text_sanitize", "/api/v1/text/sanitize", "text",
      "cross-OS filename safe: reserved names, charset, byte budget, why",
      "filename sanitize safe file name reserved windows illegal chars "

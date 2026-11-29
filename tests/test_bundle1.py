@@ -299,7 +299,7 @@ def test_mcp_exposes_bundle1():
                       'secret_scan', 'text_redact', 'validate_country',
                       'validate_postal', 'geo_distance', 'geo_geohash',
                       'file_identify', 'text_punycode', 'semver_parse',
-                      'semver_sort', 'text_sanitize', 'json_map', 'num_fx',
+                      'semver_sort', 'semver_satisfies', 'text_sanitize', 'json_map', 'num_fx',
                       'hash_hmac', 'hash_digest', 'enc_base64', 'jwt_decode',
                       'id_uuid', 'id_slug', 'fingerprint', 'validate_iban',
                       'validate_phone', 'validate_email', 'validate_url',

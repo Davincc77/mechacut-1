@@ -4485,6 +4485,33 @@ def api_semver_sort(req: SemverSortRequest):
     return err if err else body
 
 
+class SemverSatisfiesRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    version: str
+    range: str
+
+
+def run_semver_satisfies(args: dict):
+    try:
+        req = SemverSatisfiesRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e))
+    try:
+        ok = micro.semver_satisfies(req.version, req.range)
+    except micro.MicroError as e:
+        return None, bad_request([{"field": "version",
+                                   "message": "semver: %s" % e}])
+    out = {"version": req.version, "range": req.range, "satisfies": ok}
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/semver/satisfies")
+def api_semver_satisfies(req: SemverSatisfiesRequest):
+    body, err = run_semver_satisfies(req.model_dump())
+    return err if err else body
+
+
 class TextSanitizeRequest(BaseModel):
     name: str
     sep: str = "_"
@@ -8615,6 +8642,7 @@ TOOL_RUN = {
            "text_punycode": run_text_punycode,
            "semver_parse": run_semver_parse,
            "semver_sort": run_semver_sort,
+           "semver_satisfies": run_semver_satisfies,
            "text_sanitize": run_text_sanitize,
            "json_map": run_json_map,
            "num_fx": run_num_fx,
@@ -10715,6 +10743,15 @@ MCP_TOOLS = [
                         "properties": {"versions": {
                             "type": "array",
                             "items": {"type": "string"}}}}},
+    {
+        "name": "semver_satisfies",
+        "description": "Does a semantic version satisfy a RANGE? caret/tilde, "
+                       "comparators (>= > <= < =), unions (||), x-ranges "
+                       "(1.2.x), prerelease excluded unless named — the "
+                       "membership question no parser or sorter answers.",
+        "inputSchema": {"type": "object", "required": ["version", "range"],
+                        "properties": {"version": {"type": "string"},
+                                       "range": {"type": "string"}}}},
     {
         "name": "text_sanitize",
         "description": "Cross-OS safe filenames: reserved device names "

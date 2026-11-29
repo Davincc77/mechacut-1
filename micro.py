@@ -344,6 +344,188 @@ def semver_sort(versions):
             "lowest": srt[0], "highest": srt[-1]}
 
 
+def _sem_cmp(a, b):
+    """Full semver precedence: core tuple then prerelease per rule 11.4.
+    Returns -1/0/1. `a` and `b` are version STRINGS (already validated)."""
+    ca, pa = _semver_tuple(a)
+    cb, pb = _semver_tuple(b)
+    if ca != cb:
+        return -1 if ca < cb else 1
+    if pa is None or pb is None:
+        return 0 if pa == pb else (1 if pa is None else -1)
+    xa, xb = pa.split("."), pb.split(".")
+    for x, y in zip(xa, xb):
+        dx, dy = x.isdigit(), y.isdigit()
+        if dx and dy:
+            if int(x) != int(y):
+                return -1 if int(x) < int(y) else 1
+        elif dx != dy:
+            return -1 if dx else 1
+        elif x != y:
+            return -1 if x < y else 1
+    return (len(xa) > len(xb)) - (len(xa) < len(xb))
+
+
+def _sem_satisfies_comparator(version, op, target):
+    c = _sem_cmp(version, target)
+    if op == "" or op == "=":
+        return c == 0
+    if op == ">":
+        return c > 0
+    if op == ">=":
+        return c >= 0
+    if op == "<":
+        return c < 0
+    if op == "<=":
+        return c <= 0
+    raise MicroError("invalid comparator operator: %r" % op)
+
+
+_XRANGE_RE = re.compile(
+    r"^(\d+|\*|x|X)(?:\.(\d+|\*|x|X)(?:\.(\d+|\*|x|X))?)?$")
+
+
+def _expanded_xrange(core_str, pre):
+    """A bare '1.2', '1.2.x', '1.x', '*' expands to comparator pairs per
+    node-semver x-range rules. Returns a list of (op, target) clauses."""
+    m = _XRANGE_RE.match(core_str)
+    if not m:
+        raise MicroError("invalid x-range: %r" % core_str)
+    a, b, c = m.groups()
+    def wild(p):
+        return p is None or p in ("*", "x", "X")
+    if wild(b):
+        # 1 or 1.x or *: >=1.0.0 <2.0.0 (or >=0.0.0 <999999...)
+        lo = int(a) if not wild(a) else 0
+        hi_maj = lo + 1
+        return [(">=", "%d.0.0" % lo), ("<", "%d.0.0" % hi_maj)]
+    if wild(c):
+        lo = "%s.%s.0" % (a, b)
+        hi = "%s.%d.0" % (a, int(b) + 1)
+        return [(">=", lo), ("<", hi)]
+    # fully specified '1.2.3' as a bare version = '=' exact
+    return [("=", "%s.%s.%s" % (a, b, c))]
+
+
+def _range_to_clauses(rng):
+    """Parse a full semver range ('^1.2.3', '~1.8.5', '>=1.0.0 <2.0.0',
+    '1.2.x', '>=1 <2.0.0 || ^3') into a list of AND-groups, each a list
+    of (op, target) clauses. Supports ^, ~, comparator chains, ||, bare
+    and x-ranges. Each clause target may carry a prerelease (e.g. >=1.2.3-0).
+    """
+    groups = []
+    for alt in rng.split("||"):
+        clauses = []
+        i = 0
+        n = len(alt)
+        buf = ""
+        while i < n:
+            ch = alt[i]
+            if ch == " ":
+                # flush a pending bare token
+                if buf:
+                    clauses.extend(_clause_from_token(buf))
+                    buf = ""
+                i += 1
+                continue
+            if ch in "><=":
+                # flush pending bare, then read operator + operand
+                if buf:
+                    clauses.extend(_clause_from_token(buf))
+                    buf = ""
+                j = i
+                while j < n and alt[j] in "><=":
+                    j += 1
+                op = alt[i:j]
+                # skip spaces
+                while j < n and alt[j] == " ":
+                    j += 1
+                k = j
+                while k < n and alt[k] != " ":
+                    k += 1
+                target = alt[j:k]
+                clauses.extend(_clause_from_token(target, prefix=op))
+                i = k
+                continue
+            # caret / tilde
+            if ch in "^~":
+                if buf:
+                    clauses.extend(_clause_from_token(buf))
+                    buf = ""
+                j = i + 1
+                while j < n and alt[j] != " ":
+                    j += 1
+                clauses.extend(_clause_from_token(alt[i:j]))
+                i = j
+                continue
+            buf += ch
+            i += 1
+        if buf:
+            clauses.extend(_clause_from_token(buf))
+        groups.append(clauses)
+    return groups
+
+
+def _clause_from_token(token, prefix=None):
+    """One range token -> list of (op, target) clauses, expanding ^ ~ x."""
+    if prefix is not None:
+        return [(prefix, token)]
+    if token.startswith("^"):
+        v = token[1:]
+        core, pre = _semver_tuple(v)
+        mj, mn, pt = core
+        if mj > 0:
+            hi = "%d.0.0" % (mj + 1)
+        elif mn > 0:
+            hi = "0.%d.0" % (mn + 1)
+        elif pt > 0:
+            hi = "0.0.%d" % (pt + 1)
+        else:
+            hi = "0.0.0"
+        return [(">=", v), ("<", hi)]
+    if token.startswith("~"):
+        v = token[1:]
+        core, pre = _semver_tuple(v)
+        mj, mn, pt = core
+        hi = "%d.%d.0" % (mj, mn + 1)
+        return [(">=", v), ("<", hi)]
+    # bare version or x-range
+    if _XRANGE_RE.match(token) and any(ch in token for ch in "*xX"):
+        return _expanded_xrange(token, None)
+    # bare exact '1.2.3' (possibly with prerelease) = exact match
+    _semver_tuple(token)
+    return [("=", token)]
+
+
+def _prerelease_allowed(version, clauses):
+    """A prerelease version only satisfies a range if at least one
+    comparator in the range targets a prerelease on the SAME core tuple."""
+    core, pre = _semver_tuple(version)
+    if pre is None:
+        return True
+    for op, target in clauses:
+        tc, tp = _semver_tuple(target)
+        if tc == core and tp is not None:
+            return True
+    return False
+
+
+def semver_satisfies(version, rng):
+    """Does `version` satisfy `range`? semver.org 2.0.0 ranges + the
+    node-semver operator set: ^ ~ >= > <= < = , AND (space), OR (||),
+    x-ranges (1.2.x, 1.x, *), prerelease excluded unless named."""
+    _semver_tuple(version)
+    groups = _range_to_clauses(rng)
+    core, pver = _semver_tuple(version)
+    for clauses in groups:
+        if not _prerelease_allowed(version, clauses):
+            continue
+        if all(_sem_satisfies_comparator(version, op, t)
+               for op, t in clauses):
+            return True
+    return False
+
+
 _RESERVED = {"CON", "PRN", "AUX", "NUL"} | {
     "COM%d" % i for i in range(1, 10)} | {
     "LPT%d" % i for i in range(1, 10)}
