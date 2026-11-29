@@ -1031,7 +1031,7 @@
    },
    "name": "agent_resultcliff_all_rows_pin",
    "path": "/api/v1/agent/result-cliff",
-   "sha256": "a1914b8e2bc0e9d314ec7abef7a60fa1006814e3fd0165b725bc8df0522c4633",
+   "sha256": "a2ae9a74a4bb3c381b9e301bca03b69effb66b3b8e1be6ead63f904312e5b4d8",
    "status": 200
   },
   {
@@ -1153,7 +1153,7 @@
    },
    "name": "agent_resultcliff_jsonsurv_all_rows_pin",
    "path": "/api/v1/agent/result-cliff",
-   "sha256": "f92a6ee638126161cb4eb222a210ec51b7062dc0849c4557778ac2ee94341fbd",
+   "sha256": "8df01dd2230a62f0d2dd9478c7ef6853d1e208a6fe02f897bec65613688a8945",
    "status": 200
   },
   {
