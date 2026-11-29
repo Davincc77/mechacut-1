@@ -1,0 +1,9 @@
+{
+ "body": {
+  "mode": "check",
+  "value": "MT50ZZZ670169305T",
+  "scheme": "sepa_ci"
+ },
+ "name": "id_checkdigit_sepaci_valid_pin",
+ "path": "/api/v1/id/checkdigit"
+}

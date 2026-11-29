@@ -628,7 +628,8 @@ TABLE = (
      "wrong digit chiffre de controle verificador dígito "
      "boleto linha digitavel febraban fator banrisul "
      "mrn movement customs transit declaration douane aduaneira "
-     "transito"),
+     "transito sepa creditor identifier creditors "
+     "identifiant creancier crediteur direct debit mandat prelevement"),
     ("image_rightsize", "/api/v1/image/rightsize", "web",
      "deterministic PNG resize: exact box / bilinear / nearest, integer "
      "resampling, same bytes forever",
@@ -1738,7 +1739,7 @@ SCHEME_NAMES = {
     "validate_taxid": "cnpj cpf siren siret nif vat",
     "id_checkdigit": "isbn isbn10 isbn13 ean ean8 ean13 upca gtin "
                      "gtin14 issn isin cusip sedol aba lei orcid cas "
-                     "boleto febraban verhoeff damm mrn",
+                     "boleto febraban verhoeff damm mrn sepa creditor",
     # b133 — meme classe (test_scheme_routing : « dont le domaine EST
     # la liste fermee des schemas qu'ils nomment ») : le computus
     # pascal PORTE ces deux noms publies (computus paschalis /

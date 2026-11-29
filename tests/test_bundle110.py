@@ -464,7 +464,10 @@ def test_onze_pins_soldeslu_adds_only():
     # b135_hermes relève à 461 : +2 julian+pep440 (adds-only)
     # b136_hermes relève à 465 : +2 spdx (annex D pin + unknown-id
     # verdict) +2 cvss (v3.1/v4.0 golds publiés), adds-only zéro suppression
-    assert len(g) == 478  # b147 : +2 suite integrite pins (adds-only VERIFIEE diff-a-diff contre le golden du tip a81700f) ; b146 : +3 pack verification pins (adds-only verifiee contre le tip 1554d85) ; b145 : +3 pack celeste pins (adds-only, zero suppression verifiee diff-a-diff contre le tip 988d0fe) ; b137 : +3 pack geodesie pins (adds-only zero suppression) ; b133_hermes : +2 easter+maya pins (adds-only ; b136 : +4 = 465)
+    # b149 relève à 482 : +4 id_checkdigit sepa_ci (valid MT worked
+    # example, generate, illustrative-fail AT97, autodetect ES23),
+    # adds-only zéro suppression
+    assert len(g) == 482  # b147 : +2 suite integrite pins (adds-only VERIFIEE diff-a-diff contre le golden du tip a81700f) ; b146 : +3 pack verification pins (adds-only verifiee contre le tip 1554d85) ; b145 : +3 pack celeste pins (adds-only, zero suppression verifiee diff-a-diff contre le tip 988d0fe) ; b137 : +3 pack geodesie pins (adds-only zero suppression) ; b133_hermes : +2 easter+maya pins (adds-only ; b136 : +4 = 465)
     assert g["shop_soldesbe_luxembourg_refuse"].startswith("400:")
 
 

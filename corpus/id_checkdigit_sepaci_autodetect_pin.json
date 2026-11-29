@@ -1,0 +1,9 @@
+{
+ "body": {
+  "mode": "check",
+  "value": "ES23ZZZ47690558N",
+  "scheme": "sepa_ci"
+ },
+ "name": "id_checkdigit_sepaci_autodetect_pin",
+ "path": "/api/v1/id/checkdigit"
+}

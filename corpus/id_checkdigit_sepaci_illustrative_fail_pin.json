@@ -1,0 +1,9 @@
+{
+ "body": {
+  "mode": "check",
+  "value": "AT97ZZZ01234567890",
+  "scheme": "sepa_ci"
+ },
+ "name": "id_checkdigit_sepaci_illustrative_fail_pin",
+ "path": "/api/v1/id/checkdigit"
+}

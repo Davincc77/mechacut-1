@@ -10359,9 +10359,9 @@ MCP_TOOLS = [
     {
         "name": "id_checkdigit",
         "description": "Check digits for the identifiers a model guesses: "
-                       "17 published schemes (ISBN-10/13, EAN-8/13, UPC-A, "
+                       "18 published schemes (ISBN-10/13, EAN-8/13, UPC-A, "
                        "GTIN-14, ISSN, ISIN, CUSIP, SEDOL, ABA, LEI, ORCID, "
-                       "CAS, boleto, EU/UK customs MRN, "
+                       "CAS, boleto, EU/UK customs MRN, SEPA creditor ID, "
                        "Luhn-family via ISIN, Verhoeff, Damm), "
                        "each "
                        "cited to its spec. check: auto-detect returns EVERY "
@@ -10384,7 +10384,11 @@ MCP_TOOLS = [
                        "year pair, country and UCC procedure character "
                        "decoded with the closed table; the regulation's "
                        "own field-table examples fail its algorithm and "
-                       "are refused as golds — named, not hidden. Free.",
+                       "are refused as golds — named, not hidden. sepa_ci "
+                       "(SEPA creditor identifier, AT-02): ISO 7064 "
+                       "MOD 97-10 check digits over national + country + "
+                       "two zeroes, business code excluded; country, "
+                       "business code and national part decoded. Free.",
         "inputSchema": {"type": "object", "properties": {
             "mode": {"type": "string",
                      "enum": ["check", "generate", "repair", "scan"]},

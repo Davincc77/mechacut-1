@@ -1,4 +1,4 @@
-"""Bundle 34 — /id/checkdigit (digitkit). 15 published schemes.
+"""Bundle 34 — /id/checkdigit (digitkit). 18 published schemes.
 Expected values are computed BY HAND (arithmetic in the comments) or
 re-derived by oracle code transcribed from the spec definitions in this
 file — never copied from digitkit. Published vector sources: the veridigit

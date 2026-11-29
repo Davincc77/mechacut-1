@@ -1,0 +1,9 @@
+{
+ "body": {
+  "mode": "generate",
+  "value": "MTZZZ670169305T",
+  "scheme": "sepa_ci"
+ },
+ "name": "id_checkdigit_sepaci_generate_pin",
+ "path": "/api/v1/id/checkdigit"
+}

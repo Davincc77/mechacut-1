@@ -237,6 +237,6 @@ def test_api_200_and_deterministic():
 def test_scheme_closed_list_mentions_mrn():
     src = open("main.py", encoding="utf-8").read()
     assert "mrn verhoeff damm; omit to" in src
-    assert "17 published schemes" in src
+    assert "18 published schemes" in src
     names = digitkit.scheme_names()
     assert "mrn" in names and names.count("mrn") == 1

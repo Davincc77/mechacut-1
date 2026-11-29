@@ -48,6 +48,22 @@ from memory:
            example 001900000 -> 9), macoratti.net/boleto.htm (BB
            campo composition), github.com/micdog22/confere-boleto
            (barcode reassembly + weight statements).
+  sepa_ci  SEPA Creditor Identifier (ISO 20022 AT-02, EPC262-08): country
+           (a2) + check (n2) + Creditor Business Code (an3, ZZZ default) +
+           national identifier (an1..28). The check digits are ISO 7064
+           MOD 97-10 over the NATIONAL identifier with the country code
+           and "00" appended to the right — the Business Code is NOT
+           part of the calculation (EPC262-08 v12.0 §4, read 29-11):
+           check = 98 - (national + country + "00" mod 97), letters
+           A=10..Z=35. The EPC's own per-country "Structure" examples
+           (AT97ZZZ01234567890, BE78ZZZ050D000000008) carry check digits
+           that are NOT the mod-97-10 results — they are format
+           illustrations (the same class as the MRN annex field-table
+           examples, refused as golds); the ONLY arithmetic worked
+           example in the spec is Malta (MTXXZZZ670169305T -> remainder
+           48 -> check 50), replayed in the suite. Independent oracles:
+           python-stdnum at_02 (ES23ZZZ47690558N, calc "23") and the Rust
+           sepa crate (DE00ZZZ09999999999 wrong, correct DE98).
   mrn      EU/UK customs Movement Reference Number (18 chars): Reg
            414/2009 Annex VII field table — YY (n2) + country (a2) +
            unique identifier (an13) + check (an1); under the UCC,
@@ -204,6 +220,20 @@ def _damm_run(digits):
     return c
 
 
+def _mod97_10(national, country):
+    """ISO 7064 MOD 97-10 for the SEPA Creditor Identifier (EPC262-08
+    v12.0 section 4 + worked example). Input is the NATIONAL identifier
+    only, with the ISO country code and two zeroes appended to the
+    RIGHT; the Creditor Business Code is excluded. Letters A=10..Z=35.
+    The check digits are 98 - (value mod 97), zero-padded to two — for
+    a value reading a CI, valid iff the reduction is 1."""
+    s = national + country + "00"
+    r = 0
+    for start in range(0, len(s), 9):
+        r = int(str(r) + _expand_alnum(s[start:start + 9])) % 97
+    return r
+
+
 # ------------------------------------------------------- scheme records
 # regex applies to the normalized string (upper, spaces and hyphens
 # stripped — except cas, which REQUIRES its canonical hyphens and is
@@ -256,6 +286,84 @@ def _iso6346_check(payload):
     s = sum(_ISO6346_VALUES[ch] << i for i, ch in enumerate(payload))
     r = s % 11
     return "0" if r == 10 else str(r)
+
+
+def _sepa_ci_check(payload):
+    """SEPA CI check digits: payload is the full value with check digits
+    replaced by the '00' placeholder already handled by split; here the
+    arithmetic ignores positions 5-7 (business code). reduce over
+    national + country + two zeroes, check = 98 - remainder."""
+    country = payload[0:2]
+    # split replaced check digits (positions 3-4) so payload[2:4] is the
+    # placeholder; national is position 8 onwards (payload[7:])
+    national = payload[7:]
+    return str(98 - _mod97_10(national, country)).zfill(2)
+
+
+def _sepa_ci_split(n):
+    """Payload for a SEPA CI is the full identifier with positions 3-4
+    (the ISO 7064 check digits) blurred to '00' — so the check_fn
+    recomputes over national + country + '00'; the given check digits
+    are read from positions 3-4, NOT the end (SEPA CI / IBAN layout)."""
+    given = n[2:4]
+    payload = n[:2] + "00" + n[4:]
+    return payload, given
+
+
+# EPC262-08 v12.0 §8 per-country national-part shapes that carry a NAMED
+# grammar (read 29-11). Keys are the ISO country code; the value is the
+# human-readable structure note. Countries with a free-form national part
+# (or an un-named shape) stay out of the table — the check digit remains
+# the deterministic core, the shape is rendered only when the spec names
+# one. Never a per-country length we have not read in the source.
+_SEPA_CI_SHAPE = {
+    "AT": "11 digits, fixed '0' + 10 ascending (OeNB)",
+    "BE": "10 digits Enterprise/VAT number; or 050 'D' + 9 positions "
+          "(no Enterprise number)",
+    "HR": "11 digits (OIB fiscal number, 11th is a mod-11 check)",
+    "DE": "18 chars (consecutive creditor number)",
+    "ES": "9 chars, NIF/NIE fiscal code",
+    "GB": "3 'SDD' + 4 PSP BIC chars + 6 SUN (or zeros) + up to 15 alnum",
+    "IT": "16 fiscal code or BIC + 5 zero padding",
+    "MT": "8 digits + 1 check letter",
+    "NL": "8 digits Trade Register (KvK) number",
+    "PT": "6 digits (SIBS FPS)",
+    "SK": "11 digits, first '7'",
+    "SI": "8 digits tax number (last char is a control char)",
+    "SE": "10 digits organization number",
+    "CH": "11 digits", "LI": "11 digits",
+}
+
+
+def _sepa_ci_decoded(n):
+    """Field split of a SEPA CI; the national-part shape note renders
+    only for countries the EPC source named a grammar for."""
+    country, check, business, national = n[0:2], n[2:4], n[4:7], n[7:]
+    return {"country": country, "check_digits": check,
+            "business_code": business,
+            "business_default": business == "ZZZ",
+            "national_identifier": national,
+            "shape_note": _SEPA_CI_SHAPE.get(country)}
+
+
+def _sepa_ci_generate(value):
+    """generate for sepa_ci: the body is country + business + national
+    (positions 1-2, 5-7, 8..) — the two check digits are computed and
+    inserted at positions 3-4. A value that already carries check digits
+    in positions 3-4 (anything routeable as a full CI) is answered as a
+    check, not re-consumed."""
+    n = normalize(value)
+    if not re.match(r"^[A-Z]{2}[A-Z0-9]{3}[A-Z0-9]{1,28}$", n):
+        raise DigitError(
+            "sepa_ci generate needs country(2) + business(3) + national "
+            "(1-28), e.g. MTZZZ670169305T — got %r" % value)
+    country, business, national = n[0:2], n[2:5], n[5:]
+    check = str(98 - _mod97_10(national, country)).zfill(2)
+    full = country + check + business + national
+    return {"mode": "generate", "scheme": "sepa_ci",
+            "spec": _SCHEMES["sepa_ci"]["spec"],
+            "payload": n, "check_char": check, "value": full,
+            "normalized": full, "decoded": _sepa_ci_decoded(full)}
 
 
 # 2015/2447 Annex B (UCC), field 4 procedure identifier — closed table,
@@ -415,6 +523,15 @@ _SCHEMES = {
             _DIGITS if i < 2 else
             "ABCDEFGHIJKLMNOPQRSTUVWXYZ" if i < 4 else
             _DIGITS + "ABCDEFGHIJKLMNOPQRSTUVWXYZ")),
+    "sepa_ci": dict(
+        spec="SEPA Creditor Identifier (ISO 20022 AT-02, EPC262-08; "
+             "ISO 7064 MOD 97-10 over national + country + two zeroes, "
+             "business code excluded)",
+        rx=r"[A-Z]{2}\d{2}[A-Z0-9]{3}[A-Z0-9]{1,28}", check_n=2,
+        split=_sepa_ci_split, check_fn=_sepa_ci_check,
+        decoded_fn=_sepa_ci_decoded, gen_fn=_sepa_ci_generate,
+        pos_charsets=lambda i, n: (_DIGITS if i in (2, 3) else
+                                   _DIGITS + "ABCDEFGHIJKLMNOPQRSTUVWXYZ")),
     "verhoeff": dict(
         spec="Verhoeff 1969 (dihedral group D5; published tables)",
         rx=r"\d{2,}", check_n=1, split=_last1,
@@ -662,6 +779,9 @@ def _pretty(norm, scheme):
 
 def _generate(scheme, value):
     s = _SCHEMES[scheme]
+    gen = s.get("gen_fn")
+    if gen:
+        return gen(value)
     if s.get("custom"):
         return _boleto_generate(value)
     n = value.strip().upper().replace(" ", "") if s.get("raw") \
@@ -783,9 +903,11 @@ def checkdigit(mode="check", value=None, scheme=None, text=None):
         raise DigitError("%s needs value" % mode)
     if mode == "check":
         # append-only courtesy: identifiers that live on their own
-        # named route get pointed there instead of silent nothing
-        if re.match(r"^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$",
-                    normalize(value or "")):
+        # named route get pointed there instead of silent nothing.
+        # An explicit scheme= (e.g. sepa_ci, which is IBAN-shaped but a
+        # different identifier) must NOT be hijacked by the heuristic.
+        if scheme is None and re.match(r"^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$",
+                                        normalize(value or "")):
             return {"mode": "check", "input": value,
                     "candidates": [], "detected": False,
                     "unique": False, "valid_candidates": [],
