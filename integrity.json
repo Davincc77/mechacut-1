@@ -2682,6 +2682,31 @@
   },
   {
    "body": {
+    "area_dm2": "100",
+    "kind": "digital_signage",
+    "luminance_cdm2": "1000",
+    "power_w": "100"
+   },
+   "name": "display_eei_signage_corr_pin",
+   "path": "/api/v1/display/eei",
+   "sha256": "e2c14e9a370b7420ebdf586e9d0338ac916d4541fc963ef5268c09742bad285a",
+   "status": 200
+  },
+  {
+   "body": {
+    "area_dm2": "82.3",
+    "declared": "F",
+    "kind": "television",
+    "power_w": "70.0",
+    "range": "SDR"
+   },
+   "name": "display_eei_tcl2545371_pin",
+   "path": "/api/v1/display/eei",
+   "sha256": "f73e5ed7667951941db616c5caec517d2de3248c754047589282e01a529aec90",
+   "status": 200
+  },
+  {
+   "body": {
     "pdf_b64": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA0IDAgUiA+PiA+PiAvQ29udGVudHMgNSAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago1IDAgb2JqCjw8IC9MZW5ndGggNTMgPj4Kc3RyZWFtCkJUIC9GMSAxMiBUZiAoZG9jL3RleHQgcGluKSBUaiBUKiAodG90YWwgNDIuMDApIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKdHJhaWxlciA8PCAvUm9vdCAxIDAgUiA+PgolJUVPRgo="
    },
    "name": "doc_text_pin",

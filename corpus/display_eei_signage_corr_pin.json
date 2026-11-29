@@ -1,0 +1,10 @@
+{
+ "name": "display_eei_signage_corr_pin",
+ "path": "/api/v1/display/eei",
+ "body": {
+  "area_dm2": "100",
+  "power_w": "100",
+  "kind": "digital_signage",
+  "luminance_cdm2": "1000"
+ }
+}

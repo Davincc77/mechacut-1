@@ -286,6 +286,7 @@ import claimsweep
 import edtfkit
 import archikit
 import energykit
+import eekit
 import chi2kit
 import juliankit
 import pep440kit
@@ -424,7 +425,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.65.0",
+    version="1.66.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -5948,6 +5949,44 @@ def api_energy_class(req: EnergyClassRequest):
     return err if err else body
 
 
+# -------------------------------- bundle 153_hermes: display EEI
+
+class DisplayEeiRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    area_dm2: str
+    power_w: str
+    kind: str
+    luminance_cdm2: Optional[str] = None
+    abc: bool = False
+    declared: Optional[str] = None
+    range: Optional[str] = "SDR"
+
+
+def run_display_eei_eu(args: dict):
+    try:
+        req = DisplayEeiRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e), tool="display_eei_eu")
+    try:
+        out = eekit.display_eei(req.area_dm2, req.power_w, req.kind,
+                                req.luminance_cdm2, req.abc,
+                                req.declared, req.range)
+    except eekit.EeError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="display_eei_eu")
+    except energykit.EnergyError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="display_eei_eu")
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/display/eei")
+def api_display_eei(req: DisplayEeiRequest):
+    body, err = run_display_eei_eu(req.model_dump())
+    return err if err else body
+
+
 # --------------------------------------------- bundle 7.1: text tools
 
 class TextCountRequest(BaseModel):
@@ -8752,6 +8791,7 @@ TOOL_RUN = {
            "swhid_compute": run_swhid_compute,
            "euro_legacy_convert": run_euro_legacy_convert,
            "energy_class_eu": run_energy_class_eu,
+           "display_eei_eu": run_display_eei_eu,
            "stats_chi2": run_stats_chi2,
            "benford_digit_test": run_benford_digit_test,
            "date_julian_gregorian": run_date_julian_gregorian,
@@ -11372,6 +11412,34 @@ MCP_TOOLS = [
              "declared": {"type": "string", "description":
                           "lettre A-G publiee, pour le verdict"}},
              "required": ["group", "index"]}},
+        {"name": "display_eei_eu",
+         "description": "L'index d'efficacite energetique d'un ecran "
+                        "selon l'equation officielle 2019/2013 Annexe "
+                        "II.B — « +4 » HORS du tanh (la lecture litterale "
+                        "de l'image du JO rate 11 fiches publiques sur "
+                        "14 ; la forme correcte en reproduit 10/10, "
+                        "fiches EPREL citees) — puis la classe A-G, "
+                        "bornes basses inclues. arithmetique Decimal "
+                        "fermee (tanh par exp en serie), jamais de "
+                        "flottant. corr_l par type (television/monitor "
+                        "= 0 ; digital_signage = 0,00062x(lum-500)xA — "
+                        "lum requis, nomme). abc=true applique "
+                        "l'allowance 10 % de l'Annexe II.C — c'est une "
+                        "condition de mesure DECLAREE, jamais un drapeau "
+                        "devine. declared fournee donne match/drift.",
+         "inputSchema": {"type": "object", "properties": {
+             "area_dm2": {"type": "string", "description":
+                          "surface visible de l'ecran en dm2"},
+             "power_w": {"type": "string", "description":
+                         "puissance mesuree en W (SDR ou HDR selon range)"},
+             "kind": {"type": "string", "enum": ["television", "monitor",
+                        "digital_signage"]},
+             "luminance_cdm2": {"type": "string"},
+             "abc": {"type": "boolean"},
+             "declared": {"type": "string", "description":
+                          "lettre publiee, pour le verdict"},
+             "range": {"type": "string", "enum": ["SDR", "HDR"]}},
+             "required": ["area_dm2", "power_w", "kind"]}},
     {
         "name": "text_mojibake",
         "description": (

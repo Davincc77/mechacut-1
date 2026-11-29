@@ -138,3 +138,22 @@ change, ce fichier ment — le corriger fait partie de la taxe.
   retiree, classe consignee a la DEMAND-QUEUE. Pins 222/223/231, tete
   payee (-29 octets, claims constants ailleurs), landing 192x3, golden
   487->489 adds-only, suite 2614+2.
+
+- **153_hermes v1.66.0** : LOT DISPLAY EEI (registre L. `display_eei_eu`
+  recu 61bbecc1...ea67, Host vague-1). L'equation 2019/2013 Annexe II.B
+  debrouillee de l'image du JO : « +4 » HORS du tanh — la lecture
+  litterale rate 11/14 fiches (mesure Host), la forme correcte reproduit
+  **10/10 fiches EPREL PUBLIEES** prelevees 29-11 (2545371/386693 TCL,
+  450337, 2205206 Samsung, 2571759, 2414175 ANEXA — URL des fiches dans
+  les tests, SDR ET HDR). Decimal ferme (tanh par exp-serie,
+  localcontext prec 34 — PAS de mutation globale, lecon 152 gravee),
+  classe via les bandes verrouillees d'energykit (import, pas copier-
+  coller). corr_l par type (TV/monitor 0 ; digital_signage
+  0,00062x(lum-500)xA, lum requis NOMME) ; allowance ABC = argument
+  DECLARE (2205206 prouve qu'elle n'est pas devinable : publiee G a 69W
+  sans deduction, F avec). Projecteur et autres annexes : refuses par
+  leur nom. Tete du manifest PAYEE encore (-47 : « POSTs sha256 »,
+  « 400s name+expected », « error=repair » coupes — les trois vivent
+  mot pour mot dans kit.howto.p3 de la landing EN/FR/PT, SKILL-MINI
+  31/49 et dans CHAQUE reponse/400 ; « packs: » reste, pin b114:339).
+  Pins 223/224/232, golden 491 adds-only, suite 2625+2.

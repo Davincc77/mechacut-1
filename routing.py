@@ -842,6 +842,9 @@ TABLE = (
      "hmac sign verify webhook authenticity shared secret signature "
      "inter-agent trust signer vérifier signature secret partagé "
      "hmac assinar verificar assinatura segredo compartilhado"),
+    ("display_eei_eu", "/api/v1/display/eei", "checks",
+     "EEI et classe d'un ecran, equation officielle debrouillee",
+     "display ecran eprel telemoniteur enseigne luminance tanh classe label fiche puissance surface allowance derive"),
     ("energy_class_eu", "/api/v1/energy/class", "checks",
      "index EPREL vers classe A-G, table du reglement",
      "classe energetique eprel label reglement menager ecran source "
@@ -1483,8 +1486,16 @@ def manifest_text(version):
           # DEJA ailleurs » dedoublonne). Mesure : -212 octets rendus,
           # +26 au pointeur, marge 10 -> ~160.
           + "packs: /SKILL-<pack>.md; "
-          "POSTs sha256; 400s name+expected; "
-          "error=repair;plain line=free;"
+          "plain line=free;"
+          # b153 elagage MESURE (+display_eei_eu, 37 octets a payer ;
+          # marge etait 14) : « POSTs sha256 », « 400s name+expected » et « error=repair »
+          # COUPES de la tete — les trois vivent MOT POUR MOT dans kit.howto.p3 de la
+          # landing EN/FR/PT (« the response carries its sha256, the refusal carries field
+          # + expected + example »), dans SKILL-MINI (lignes 31/49) et surtout DANS
+          # CHAQUE REPONSE et CHAQUE 400 (le sha256 est en queue, field+expected+exemple
+          # dans findings — precedent b127 « le sha256 se lit en queue de chaque reponse »).
+          # « packs: » et « /api/v1/pipeline » RESTENT (pointeurs uniques, pin b114:339
+          # pour l'un, consigne b127 pour l'autre). Aucune coupe de claim : claims ailleurs.
           # b105 elagage MESURE (consigne b104 « FR a 23 octets du
           # plafond : le lot suivant HUMAIN paie prose + elagage ») :
           # la ligne de POINTEURS « detail: » est FUSIONNEE dans la

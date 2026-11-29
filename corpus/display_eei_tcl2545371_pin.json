@@ -1,0 +1,11 @@
+{
+ "name": "display_eei_tcl2545371_pin",
+ "path": "/api/v1/display/eei",
+ "body": {
+  "area_dm2": "82.3",
+  "power_w": "70.0",
+  "kind": "television",
+  "declared": "F",
+  "range": "SDR"
+ }
+}
