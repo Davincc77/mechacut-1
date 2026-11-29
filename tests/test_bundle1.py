@@ -321,6 +321,7 @@ def test_mcp_exposes_bundle1():
                       'agent_modelid',
                       'agent_resultcliff',
                       'food_poultry', 'food_leftovers',
+                      'kitchen_density',
                       'food_ovenschedule', 'ledger_apply_payments',
                           'ledger_summary', 'eval_compare',
                           'shop_shipping_deadline',

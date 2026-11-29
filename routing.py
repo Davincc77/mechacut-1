@@ -1300,6 +1300,15 @@ TABLE = (
      "oven countdown preheat conflict serve four plan du four "
      "minuterie forno assado sequencia cronograma temperatura "
      "température"),
+    ("kitchen_density", "/api/v1/kitchen/density", "numbers",
+     "a cup of flour in grams, SOURCED not guessed — King Arthur "
+     "published per-ingredient weights (flour 120 vs packed 142), exact "
+     "fractions, wrong density refused by name",
+     "cup to grams grammes tasse farine sucre densité poids ingrédient "
+     "convert volume mass weight flour sugar honey butter density "
+     "ingredient tbsp tsp measure baking cuillère once correspondance "
+     "quantidade xicara copo farinha acucar densidade peso ingrediente "
+     "medida colher grama conversao"),
     ("shop_gift_voucher", "/api/v1/shop/gift-voucher", "dates",
      "gift voucher clocks: IE five-year floor, deemed override, "
      "EUR1 refund floor, conflicts named; FR no statutory minimum",

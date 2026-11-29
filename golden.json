@@ -248,6 +248,8 @@
   "json_coerce_string_cast_optin": "200:8facdc950f811df8f5428aada6039f4f2e6f59527938257cb6e669027d369da5",
   "json_map_round": "200:bf0905840845f844b8d0083d70c0f71d6883f064fdd0aa0adcc5dba8843a9777",
   "json_query_emails": "200:35f8cdeb40c6abf68b417252e03f50621c13fdb2c037faab4355ac78d8455bed",
+  "kitchen_density_flour_pin": "200:e1f4a97b783bbd5fc2422b95c72746ccb2733f3b9ad2d3c728cb362819a783c7",
+  "kitchen_density_honey_pin": "200:c6749bde5f617f79b654bb16e485f528df6953ca2026c408b7e0739f879c4333",
   "ledger_apply_payments_basic": "200:9da546dc0206fc5a946c88534ff71ac64dc4fde980f4e066360b0b2a432a2947",
   "ledger_summary_empty_refused": "400:5da4a68322df7cae836ade1ab794dfb91458829f0ed2db0c22a3982046085272",
   "ledger_summary_grouped_refused": "400:e4e28d414e4e70dc1585c995df77ddbf0c310caafe43d44e03219da1fdb7b22a",

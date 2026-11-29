@@ -1,0 +1,10 @@
+{
+ "name": "kitchen_density_flour_pin",
+ "path": "/api/v1/kitchen/density",
+ "body": {
+  "ingredient": "all-purpose flour",
+  "amount": "1",
+  "from": "cup",
+  "to": "g"
+ }
+}

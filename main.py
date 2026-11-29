@@ -275,6 +275,7 @@ import modelidkit
 import poultrykit
 import leftoverskit
 import ovenschedulekit
+import densitykit
 import auditor
 import sayings
 import verdict
@@ -422,7 +423,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.63.0",
+    version="1.64.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -8145,6 +8146,38 @@ def api_food_ovenschedule(req: FoodOvenscheduleRequest):
     return err if err else body
 
 
+class KitchenDensityRequest(BaseModel):
+    ingredient: str
+    amount: str
+    from_unit: str = Field(alias="from")
+    to_unit: str = Field(alias="to")
+
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+
+
+def run_kitchen_density(args: dict):
+    try:
+        req = KitchenDensityRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e))
+    try:
+        out = densitykit.density({"ingredient": req.ingredient,
+                                  "amount": req.amount,
+                                  "from": req.from_unit,
+                                  "to": req.to_unit})
+    except densitykit.DensityError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg,
+                                   "expected": e.expected}])
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/kitchen/density")
+def api_kitchen_density(req: KitchenDensityRequest):
+    body, err = run_kitchen_density(req.model_dump())
+    return err if err else body
+
+
 class JsonCoerceRequest(BaseModel):
     raw: Optional[str] = None
     json_schema: Optional[Dict[str, str]] = Field(default=None,
@@ -8671,6 +8704,7 @@ TOOL_RUN = {
            "food_poultry": run_food_poultry,
            "food_leftovers": run_food_leftovers,
            "food_ovenschedule": run_food_ovenschedule,
+           "kitchen_density": run_kitchen_density,
            "date_relative": run_relative_date,
            "text_url_canonical": run_url_canonical,
            "xml_to_json": run_xml_json,
@@ -12468,6 +12502,53 @@ MCP_TOOLS = [
                           "description": "optional ISO DATE 'now': "
                                          "WITHIN / LAST_DAY / "
                                          "EXPIRED band"},
+            },
+        },
+    },
+    {
+        "name": "kitchen_density",
+        "description": (
+            "A cup of flour in grams, SOURCED not guessed. The King "
+            "Arthur Ingredient Weight Chart (read 2026-11-29) gives a "
+            "published grams-per-volume for each ingredient; a model "
+            "left alone picks an average (120 vs 142 g for flour) and "
+            "rounds it wrong. This converts volume<->mass for a "
+            "CLOSED table of ~40 ingredients (flours, sugars, fats, "
+            "liquids, powders, egg) using exact rational factors "
+            "(1 cup = 16 tbsp = 48 tsp); the density is the published "
+            "per-measure value carried exactly (honey 21 g/tbsp, "
+            "butter 113 g/half-cup), never a fabricated per-cup "
+            "average. same-family (cup<->tbsp, g<->kg) is refused by "
+            "name — that is units/convert, no density in play; an "
+            "unknown ingredient is refused by name (granulated and "
+            "confectioners sugar are two published weights, 198 vs "
+            "113 g). Free."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["ingredient", "amount", "from", "to"],
+            "properties": {
+                "ingredient": {"type": "string",
+                               "description": "canonical name from "
+                                              "the closed table (see "
+                                              "the tool's 'table' for "
+                                              "the full list); bare "
+                                              "'sugar' resolves to "
+                                              "granulated, 'powdered "
+                                              "sugar' to "
+                                              "confectioners'"},
+                "amount": {"type": "string",
+                           "description": "quantity as exact text: "
+                                          "\"1\", \"2 1/2\", \"1/3\"; "
+                                          "a float is refused (0.1 "
+                                          "binary is not 0.1)"},
+                "from": {"type": "string",
+                         "description": "source unit: cup | tbsp | "
+                                        "tsp | g | kg | oz | lb"},
+                "to": {"type": "string",
+                       "description": "target unit from the OTHER "
+                                      "family (volume<->mass); "
+                                      "same-family is refused"},
             },
         },
     },

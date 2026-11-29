@@ -4047,6 +4047,30 @@
   },
   {
    "body": {
+    "amount": "1",
+    "from": "cup",
+    "ingredient": "all-purpose flour",
+    "to": "g"
+   },
+   "name": "kitchen_density_flour_pin",
+   "path": "/api/v1/kitchen/density",
+   "sha256": "e1f4a97b783bbd5fc2422b95c72746ccb2733f3b9ad2d3c728cb362819a783c7",
+   "status": 200
+  },
+  {
+   "body": {
+    "amount": "1",
+    "from": "tbsp",
+    "ingredient": "honey",
+    "to": "g"
+   },
+   "name": "kitchen_density_honey_pin",
+   "path": "/api/v1/kitchen/density",
+   "sha256": "c6749bde5f617f79b654bb16e485f528df6953ca2026c408b7e0739f879c4333",
+   "status": 200
+  },
+  {
+   "body": {
     "invoices": [
      {
       "amount": "100.00",

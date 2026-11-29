@@ -434,6 +434,13 @@ SAY = {
         "pt": "o peru, o recheio e os pães querem todos o forno "
               "antes das 16h — me dá a contagem regressiva e "
               "nomeia os conflitos de temperatura"},
+    "/api/v1/kitchen/density": {
+        "en": "this recipe says '2 cups of flour' — how many grams, "
+              "not an average the model guesses (120, not 142)?",
+        "fr": "« deux tasses de farine » — combien de grammes, pas "
+              "une moyenne devinée par le modèle (120, pas 142) ?",
+        "pt": "« duas xícaras de farinha » — quantos gramas, não uma "
+              "média que o modelo chuta (120, não 142)?"},
     "/api/v1/net/sri": {
         "en": "hash this exact local file into an integrity attribute "
               "I can paste — and audit the one that keeps failing",
