@@ -289,6 +289,7 @@ import energykit
 import eekit
 import fxkit
 import serieskit
+import vatkit
 import chi2kit
 import juliankit
 import pep440kit
@@ -427,7 +428,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.68.0",
+    version="1.69.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -6048,6 +6049,37 @@ def api_series_date_order(req: SeriesDateOrderRequest):
     return err if err else body
 
 
+# -------------------------------- bundle 156_hermes: taux de TVA TEDB
+
+class VatRatesRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    country: str
+    date: str
+    category: Optional[str] = None
+    declared: Optional[str] = None
+
+
+def run_eu_vat_rate_table(args: dict):
+    try:
+        req = VatRatesRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e), tool="eu_vat_rate_table")
+    try:
+        out = vatkit.vat_rates(req.country, req.date, req.category,
+                               req.declared)
+    except vatkit.VatError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="eu_vat_rate_table")
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/vat/rates")
+def api_vat_rates(req: VatRatesRequest):
+    body, err = run_eu_vat_rate_table(req.model_dump())
+    return err if err else body
+
+
 # --------------------------------------------- bundle 7.1: text tools
 
 class TextCountRequest(BaseModel):
@@ -8855,6 +8887,7 @@ TOOL_RUN = {
            "display_eei_eu": run_display_eei_eu,
            "fx_cross_named_direction": run_fx_cross_named_direction,
            "series_date_order": run_series_date_order,
+           "eu_vat_rate_table": run_eu_vat_rate_table,
            "stats_chi2": run_stats_chi2,
            "benford_digit_test": run_benford_digit_test,
            "date_julian_gregorian": run_date_julian_gregorian,
@@ -11544,6 +11577,35 @@ MCP_TOOLS = [
              "step": {"type": ["integer", "string"], "description":
                       "le pas en secondes, entier positif nomme"}},
              "required": ["timestamps", "step"]}},
+        {"name": "eu_vat_rate_table",
+         "description": "Le taux de TVA OFFICIEL d'un Etat membre a une "
+                        "date donnee, depuis la table datee de la base "
+                        "TEDB de la Commission (extraite 29-11 du "
+                        "service SOAP retrieveVatRates, sha256 des "
+                        "blobs et de la table rendus). categorie among "
+                        "standard / reduced / super_reduced / "
+                        "zero_exempt : la porte rend la LISTE publiee, "
+                        "ne choisit jamais un taux a la place de "
+                        "l'appelant, ne mappe JAMAIS un produit (le "
+                        "pain, la livre sont des choix nationaux "
+                        "d'annexe III — refus nomme). Hors UE : refuse "
+                        "par nom (GB nommee 2021). Date avant la "
+                        "couverture du pays : date_outside_table. "
+                        "declare fourni (le pourcentage qu'une facture "
+                        "affirme) -> match/drift — la douleur C2 "
+                        "(recipe_invoice qui disait 0 en silence) est "
+                        "rejouee. Taux publies et dates : pas un "
+                        "conseil fiscal.",
+         "inputSchema": {"type": "object", "properties": {
+             "country": {"type": "string", "description":
+                         "code ISO a deux lettres d'un Etat membre"},
+             "date": {"type": "string", "description":
+                      "YYYY-MM-DD (date d'emission du document)"},
+             "category": {"type": "string", "enum": ["standard",
+                         "reduced", "super_reduced", "zero_exempt"]},
+             "declared": {"type": "string", "description":
+                          "le pourcentage que le document affirme"}},
+             "required": ["country", "date"]}},
     {
         "name": "text_mojibake",
         "description": (

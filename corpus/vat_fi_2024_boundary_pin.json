@@ -1,0 +1,9 @@
+{
+ "name": "vat_fi_2024_boundary_pin",
+ "path": "/api/v1/vat/rates",
+ "body": {
+  "country": "FI",
+  "date": "2024-09-01",
+  "category": "standard"
+ }
+}

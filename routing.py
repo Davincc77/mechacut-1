@@ -842,6 +842,9 @@ TABLE = (
      "hmac sign verify webhook authenticity shared secret signature "
      "inter-agent trust signer vérifier signature secret partagé "
      "hmac assinar verificar assinatura segredo compartilhado"),
+    ("eu_vat_rate_table", "/api/v1/vat/rates", "numbers",
+     "taux de TVA officiel par pays, date et categorie (TEDB)",
+     "vat tva tedb taux standard reduced super exempt country date member declare drift facture invoice commission union liste publiee"),
     ("series_date_order", "/api/v1/series/date-order", "dates",
      "timestamps + pas declare : doublons, retours, trous nommes",
      "serie heures epoch pas entier croissance doublons retours temps "

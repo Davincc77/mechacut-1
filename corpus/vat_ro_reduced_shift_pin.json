@@ -1,0 +1,9 @@
+{
+ "name": "vat_ro_reduced_shift_pin",
+ "path": "/api/v1/vat/rates",
+ "body": {
+  "country": "RO",
+  "date": "2025-08-01",
+  "category": "reduced"
+ }
+}

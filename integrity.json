@@ -7587,6 +7587,28 @@
   },
   {
    "body": {
+    "category": "standard",
+    "country": "FI",
+    "date": "2024-09-01"
+   },
+   "name": "vat_fi_2024_boundary_pin",
+   "path": "/api/v1/vat/rates",
+   "sha256": "6236befa0a0df9780b8ce64681ac9bf6f41abf6748412adde05f0d270b09f6c7",
+   "status": 200
+  },
+  {
+   "body": {
+    "category": "reduced",
+    "country": "RO",
+    "date": "2025-08-01"
+   },
+   "name": "vat_ro_reduced_shift_pin",
+   "path": "/api/v1/vat/rates",
+   "sha256": "55d596a94bd6a73b7bd3257625ffd9cd54ee69d2e7ef3d6fdea48fa5b7b7eb48",
+   "status": 200
+  },
+  {
+   "body": {
     "payload_b64": "YWJj"
    },
    "name": "warc_payload_digest_pin",

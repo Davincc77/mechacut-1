@@ -200,3 +200,21 @@ change, ce fichier ment — le corriger fait partie de la taxe.
   millisecondes et non-entiers refuses par leur champ. Arithmetique
   entiere (Fraction), aucun flottant.
   Pins live 225/226/234, golden 493 adds-only, suite 2642+2.
+
+- **156_hermes v1.69.0** : LOT TVA TEDB — `eu_vat_rate_table` (Ledger,
+  recu 9cc36116...ec96, ADMIS 27-11 avec 15 golds traces main). Table
+  datee des 27 Etats membres EXTRAITE CE SOIR du service SOAP officiel
+  retrieveVatRates de la Commission (26 blobs, fenetre 2016-01-01 ->
+  2026-11-29, sha256 de chaque blob dans BLOB_SHA256 + manifest.json a
+  l'extraction ; sha de la table canonisee rendu dans CHAQUE reponse).
+  Contre-epreuve croisee : les 15 golds du Ledger (FI 2024-09-01,
+  SK 2025-01-01, EE 2025-07-01, RO 2025-08-01 + reduits {5,9}->{11},
+  LU 16->17 + super 3, FR 2,1, DE 19, NL hors couverture) tombent au
+  jour pres sur MA extraction independante — deux traces, une table.
+  Contrat : pays x date x categorie (standard/reduced/super_reduced/
+  zero_exempt) — LISTE rendue, jamais un taux choisi ; PRODUIT refuse
+  par nom (l'annexe III est un choix national) ; GB nommee 2021 ; date
+  avant couverture = date_outside_table nomme ; declared -> match/drift
+  = la douleur C2 rejouee (0 pour cent silencieux -> drift contre 25,5
+  FI). « Rates publies et dates, pas un conseil fiscal » grave a la
+  carte. Pins live 226/227/235, golden 495 adds-only, suite 2657+2.

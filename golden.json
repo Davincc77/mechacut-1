@@ -487,6 +487,8 @@
   "validate_postal_br": "200:ddeed7dc504ffc7b351eaa32914a98280f7c4044cbd14cc906fec7595cf321e4",
   "validate_taxid_cnpj": "200:a67be4ae814ba3e72182ba0913d12d4ca108c5ba88c376ffd7140b851e202531",
   "validate_url_idn": "200:b6dc6acdd69e6c1b76692afba39d5e8741fc1274b39c339f00d828167f56bec7",
+  "vat_fi_2024_boundary_pin": "200:6236befa0a0df9780b8ce64681ac9bf6f41abf6748412adde05f0d270b09f6c7",
+  "vat_ro_reduced_shift_pin": "200:55d596a94bd6a73b7bd3257625ffd9cd54ee69d2e7ef3d6fdea48fa5b7b7eb48",
   "warc_payload_digest_pin": "200:2c61048b90e826589e2ce392fa1c8404b7cd8078415b00b226a6e1db7f815a96",
   "web_cert_leaf": "200:4984d20c746ff61b7e19d5fbc2af08e0babafe891296662ed418b96becb0c6c5",
   "xbrl_decimals_calc_scbsm_pin": "200:6db1b273ea622605576e7a429e2c9a93df468e8a75463d3472aee69b4eaf0585",

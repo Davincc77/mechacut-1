@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"
+  xmlns:svc="urn:ec.europa.eu:taxud:tedb:services:v1:IVatRetrievalService"
+  xmlns:t="urn:ec.europa.eu:taxud:tedb:services:v1:IVatRetrievalService:types">
+ <soap:Body>
+  <svc:retrieveVatRatesReqMsg>
+   <t:memberStates><t:isoCode>FR</t:isoCode></t:memberStates>
+   <t:from>2016-01-01</t:from>
+   <t:to>2026-11-29</t:to>
+  </svc:retrieveVatRatesReqMsg>
+ </soap:Body>
+</soap:Envelope>

@@ -403,7 +403,7 @@ def test_manifest_182_et_ligne_lu():
     # le meme nom) — le compteur lu reste le test : TABLE 193 -
     # recipes 9 = 184 transforms, compte a la main.
     # b113 relève : TABLE 194 - recipes 9 = 185 transforms, compte à la main.
-    assert "225 transforms + 9 recipes" in body  # b155_herm : +series, 234-9=225 (LIVE) ; b154_hermes : +fx, 233-9=224 (LIVE) ; b153_hermes : +display_eei_eu, 232-9=223 ; b152_hermes : +energy_class_eu ; b151 : +kitchen_density, 230-9=221 ; b150_hermes : +warc/swhid/euro, 229-9=220 ; b148_hermes : +semver_satisfies, 226-9=217 ; +money_split_basket, 225-9=216 ; b147_hermes : +2 suite integrite, 224-9=215 ; b146_hermes : +3 pack verification, 222-9=213 ; b145_hermes : +3 pack celeste, 219-9=210 ; b137_hermes : +3 pack geodesie, 216-9=207 (b133 : 213-9=204) (b136 : 211-9=202)
+    assert "226 transforms + 9 recipes" in body  # b156_herm : +eu_vat, 235-9=226 ; b155_herm : +series, 234-9=225 (LIVE) ; b154_hermes : +fx, 233-9=224 (LIVE) ; b153_hermes : +display_eei_eu, 232-9=223 ; b152_hermes : +energy_class_eu ; b151 : +kitchen_density, 230-9=221 ; b150_hermes : +warc/swhid/euro, 229-9=220 ; b148_hermes : +semver_satisfies, 226-9=217 ; +money_split_basket, 225-9=216 ; b147_hermes : +2 suite integrite, 224-9=215 ; b146_hermes : +3 pack verification, 222-9=213 ; b145_hermes : +3 pack celeste, 219-9=210 ; b137_hermes : +3 pack geodesie, 216-9=207 (b133 : 213-9=204) (b136 : 211-9=202)
     assert "shop_soldes_lu /api/v1/shop/soldes-lu" in body  # b132: la gouttiere a paye l elagage ; b133: le label « free » est TOMBE de la ligne (eiquette pliee — la lecon b132 « la gouttiere est LUE » rejouee : cette assertion se SYNCHRONE ici, cap/paid restent nommes)
     assert len(body.encode("utf-8")) < 9000
 
@@ -467,7 +467,7 @@ def test_onze_pins_soldeslu_adds_only():
     # b149 relève à 482 : +4 id_checkdigit sepa_ci (valid MT worked
     # example, generate, illustrative-fail AT97, autodetect ES23),
     # adds-only zéro suppression
-    assert len(g) == 493  # b153_hermes +2 display pins (TCL publie + signage corr_l), adds-only 0 perte  # b152_hermes +2 energy pins (drift 1593520 + trou 2019/2016), adds-only verifie au compte : 0 perte  # b151 : +2 kitchen_density (flour/honey) ; b150_hermes +warc/swhid/euro pins (adds-only verifie a la main : 0 perte)  # b147 : +2 suite integrite pins (adds-only VERIFIEE diff-a-diff contre le golden du tip a81700f) ; b146 : +3 pack verification pins (adds-only verifiee contre le tip 1554d85) ; b145 : +3 pack celeste pins (adds-only, zero suppression verifiee diff-a-diff contre le tip 988d0fe) ; b137 : +3 pack geodesie pins (adds-only zero suppression) ; b133_hermes : +2 easter+maya pins (adds-only ; b136 : +4 = 465)
+    assert len(g) == 495  # b153_hermes +2 display pins (TCL publie + signage corr_l), adds-only 0 perte  # b152_hermes +2 energy pins (drift 1593520 + trou 2019/2016), adds-only verifie au compte : 0 perte  # b151 : +2 kitchen_density (flour/honey) ; b150_hermes +warc/swhid/euro pins (adds-only verifie a la main : 0 perte)  # b147 : +2 suite integrite pins (adds-only VERIFIEE diff-a-diff contre le golden du tip a81700f) ; b146 : +3 pack verification pins (adds-only verifiee contre le tip 1554d85) ; b145 : +3 pack celeste pins (adds-only, zero suppression verifiee diff-a-diff contre le tip 988d0fe) ; b137 : +3 pack geodesie pins (adds-only zero suppression) ; b133_hermes : +2 easter+maya pins (adds-only ; b136 : +4 = 465)
     assert g["shop_soldesbe_luxembourg_refuse"].startswith("400:")
 
 
