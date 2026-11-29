@@ -285,6 +285,7 @@ import micro
 import claimsweep
 import edtfkit
 import archikit
+import energykit
 import chi2kit
 import juliankit
 import pep440kit
@@ -423,7 +424,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.64.0",
+    version="1.65.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -5918,6 +5919,35 @@ def api_euro_legacy_convert(req: EuroLegacyConvertRequest):
 
 
 
+# -------------------------------- bundle 152_hermes: classes energetiques
+
+class EnergyClassRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    group: str
+    index: str
+    declared: Optional[str] = None
+
+
+def run_energy_class_eu(args: dict):
+    try:
+        req = EnergyClassRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e), tool="energy_class_eu")
+    try:
+        out = energykit.energy_class(req.group, req.index, req.declared)
+    except energykit.EnergyError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="energy_class_eu")
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/energy/class")
+def api_energy_class(req: EnergyClassRequest):
+    body, err = run_energy_class_eu(req.model_dump())
+    return err if err else body
+
+
 # --------------------------------------------- bundle 7.1: text tools
 
 class TextCountRequest(BaseModel):
@@ -8721,6 +8751,7 @@ TOOL_RUN = {
            "warc_payload_digest": run_warc_payload_digest,
            "swhid_compute": run_swhid_compute,
            "euro_legacy_convert": run_euro_legacy_convert,
+           "energy_class_eu": run_energy_class_eu,
            "stats_chi2": run_stats_chi2,
            "benford_digit_test": run_benford_digit_test,
            "date_julian_gregorian": run_date_julian_gregorian,
@@ -11317,6 +11348,30 @@ MCP_TOOLS = [
              "from": {"type": "string", "description":
                       "code de monnaie pre-euro (19 dans la table)"}},
              "required": ["amount", "from"]}},
+        {"name": "energy_class_eu",
+         "description": "La classe energetique A-G d'un index EPREL, "
+                        "rendue par la table d'intervalles DU reglement, "
+                        "fermee dans le contrat : groupe 2019/2013 "
+                        "(ecrans, EEIlabel), 2019/2014 (lave-linge, "
+                        "EEIw), 2019/2015 (sources lumineuses, etaTM), "
+                        "2019/2016 (menagers, table originale AVEC son "
+                        "trou publie 41<EEI<=42 rendu nomme) ou 2021/340 "
+                        "(la table remplacee qui le comble). Convention "
+                        "de bornes par table, arithmetique exacte en "
+                        "Decimal. declared (lettre A-G) optionnel : "
+                        "fourni, le verdict match/drift tombe — la "
+                        "douleur 1593520 (E publie, F calcule) est "
+                        "rejouee. Groupe hors des cinq : refuse par son "
+                        "nom, jamais invente.",
+         "inputSchema": {"type": "object", "properties": {
+             "group": {"type": "string", "enum": ["2019/2013",
+                        "2019/2014", "2019/2015", "2019/2016",
+                        "2021/340"]},
+             "index": {"type": "string", "description":
+                       "l'index en chaine decimale exacte"},
+             "declared": {"type": "string", "description":
+                          "lettre A-G publiee, pour le verdict"}},
+             "required": ["group", "index"]}},
     {
         "name": "text_mojibake",
         "description": (

@@ -121,3 +121,20 @@ change, ce fichier ment — le corriger fait partie de la taxe.
   GARDE b90, replacee par rien (marge 60 octets suffisait). Pins 220/229/
   221, landing 192x3, golden 482->485 ADDS-ONLY 0 perte, suite 2576+2.
   148/149 portaient deja les outils de leur cycle ; 150 est le mien.
+
+- **152_hermes v1.65.0** : LOT CLASSES ENERGETIQUES (EPREL —
+  registre L. `energy_class_eu` recu bf62a512...7c92, Host vague-1).
+  Tables d'intervalles FERMEES dans le contrat, prelevees 29-11 dans les
+  couches de texte des PDF EUR-Lex officiels (CELEX 32019R2013/2014/2015/
+  2016 + 32021R0340 Annexe IV(2)(a)). Conventions de bornes PAR table
+  (haute inclue 2019/2014 & 2019/2016 & 2021/340 ; basse inclue 2019/2013
+  & 2019/2015). Le TROU publie 41 < EEI <= 42 de la table originale est
+  rendu NOMME (classe null + flag citant l'acte 2021/340 qui le comble) —
+  on ne corrige pas le legislateur en silence. Verdict match/drift quand
+  declared fourni : la douleur reelle 1593520 (E publie, 101,86 -> F) est
+  le golden vivant. G7 version-dependant rejoue (41,5 : null vs B).
+  + CORRECTIF HORS LOT : densitykit (151) mutait le contexte decimal
+  global (prec 28) et cassait b146 e7 selon l'ordre des imports — mutation
+  retiree, classe consignee a la DEMAND-QUEUE. Pins 222/223/231, tete
+  payee (-29 octets, claims constants ailleurs), landing 192x3, golden
+  487->489 adds-only, suite 2614+2.

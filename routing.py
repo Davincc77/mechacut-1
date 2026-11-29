@@ -842,6 +842,10 @@ TABLE = (
      "hmac sign verify webhook authenticity shared secret signature "
      "inter-agent trust signer vérifier signature secret partagé "
      "hmac assinar verificar assinatura segredo compartilhado"),
+    ("energy_class_eu", "/api/v1/energy/class", "checks",
+     "index EPREL vers classe A-G, table du reglement",
+     "classe energetique eprel label reglement menager ecran source "
+     "lumineuse index seuil trou table version derive verdict"),
     ("warc_payload_digest", "/api/v1/warc/payload-digest", "identity",
      "digest payload aux formes CDX/WARC",
      "warc payload digest archive cdx index record bytes drift match "
@@ -1449,7 +1453,15 @@ def manifest_text(version):
         # dit dans la reponse du gate elle-meme (« (free <=32 KB) »,
         # message 413/402 maison) — argument reutilise mot pour mot
         # par b127 quand il a coupe « cap » de la tete.
-        + "keyless 30/min; x402 from 1. "
+        # b152 elagage MESURE (tete PAVEE, consigne b150 « le prochain
+          # cycle paie sa tete ») : « keyless 30/min » COUPE — le mot
+          # keyless vit dans les lignes PRICING/contract du listing long
+          # (main.py:7359) et la cadence 30/min dans SKILL-MINI (ligne 69)
+          # et le 429 NOMME a chaque depassement ; « x402 from 1 » COUPE —
+          # chaque 402 porte SON prix a payer et le listing long calcule la
+          # fourchette depuis payments.PRICES (precedent b127 « le prix se
+          # dit dans la reponse »). Les 36 octets rendus paient kitchen
+          # (151) + energy (152). Aucune coupe de claim : claims ailleurs. "
           # b127 elagage MESURE (+text_claimsweep, 45 octets a payer ;
           # marge relevee a 8 988, jamais de memoire) : « cap » et
           # « paid= » coupes — le plafond se dit dans le 413 nomme et
@@ -1470,7 +1482,7 @@ def manifest_text(version):
           # template nomme le pattern, precedent b112 « le chemin vit
           # DEJA ailleurs » dedoublonne). Mesure : -212 octets rendus,
           # +26 au pointeur, marge 10 -> ~160.
-          "packs: /SKILL-<pack>.md; "
+          + "packs: /SKILL-<pack>.md; "
           "POSTs sha256; 400s name+expected; "
           "error=repair;plain line=free;"
           # b105 elagage MESURE (consigne b104 « FR a 23 octets du

@@ -2721,6 +2721,27 @@
   },
   {
    "body": {
+    "declared": "E",
+    "group": "2019/2015",
+    "index": "101.86"
+   },
+   "name": "energy_class_1593520_drift_pin",
+   "path": "/api/v1/energy/class",
+   "sha256": "5f39fce975b28198f78d9e2759a4311e0e7b3499f8d1fe5955b8802134889fc3",
+   "status": 200
+  },
+  {
+   "body": {
+    "group": "2019/2016",
+    "index": "41.5"
+   },
+   "name": "energy_class_2019_2016_gap_pin",
+   "path": "/api/v1/energy/class",
+   "sha256": "c70556a461be3fd89af25cfb16386ade7d36661f163c90baf5a9b90e5a7058cf",
+   "status": 200
+  },
+  {
+   "body": {
     "strict": false,
     "template": "$APP listens on ${PORT:-8080} (${MISSING})",
     "vars": {

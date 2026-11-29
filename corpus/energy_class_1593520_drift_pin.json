@@ -1,0 +1,9 @@
+{
+ "name": "energy_class_1593520_drift_pin",
+ "path": "/api/v1/energy/class",
+ "body": {
+  "group": "2019/2015",
+  "index": "101.86",
+  "declared": "E"
+ }
+}

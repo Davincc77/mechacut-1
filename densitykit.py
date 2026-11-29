@@ -44,10 +44,16 @@ Déterministe : même ingrédient, même volume -> mêmes grammes, pour
 toujours. Aucun état module, aucune horloge, aucun réseau.
 """
 import re
-from decimal import Decimal, ROUND_HALF_UP, getcontext
+from decimal import Decimal, ROUND_HALF_UP
 from fractions import Fraction
 
-getcontext().prec = 28
+# b152 CORRECTIF : ce module avait pose « getcontext().prec = 28 » au
+# niveau global — un etat d'interstate partage qui ECRASAIT le prec=30
+# d'amortize/crosskit selon l'ordre des imports et cassait un golden
+# documente (b146 e7). La division de _show tient en 4 decimales : le
+# contexte par defaut lui suffit. Aucun module ne touche le contexte
+# global. La classe (mutations globales de decimal) est consignee a la
+# DEMAND-QUEUE pour un lot de durcissement, nommee.
 
 # grams par US cup (canon) — King Arthur Ingredient Weight Chart, lu
 # 29-11. key -> (g_min, g_max, ref_volume_en_fraction_de_cup, label).

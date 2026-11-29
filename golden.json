@@ -151,6 +151,8 @@
   "doi_name_equivalence_elife_pin": "200:dbde8dff8c84ee0a6eb0e1588385775dda4b7d961a95cbe3024c6758d79dfc6a",
   "easter_computus_1961_pin": "200:e946122811f46188d04fda0a82ff3dabdf84438a4ac6535a6f8d341672c13a0f",
   "enc_b64_hello": "200:ad6f14e4319ff5ce617710db77c08b4a6a29d6777279d8e57f2a76d6109ead32",
+  "energy_class_1593520_drift_pin": "200:5f39fce975b28198f78d9e2759a4311e0e7b3499f8d1fe5955b8802134889fc3",
+  "energy_class_2019_2016_gap_pin": "200:c70556a461be3fd89af25cfb16386ade7d36661f163c90baf5a9b90e5a7058cf",
   "env_interp_defaults": "200:9837339c6ec7ef7f2409da4119f0026d6197b23f1985b5a4f4d4ca9e9b67abf1",
   "erc20_raw_units_mog_pin": "200:1925b3f1aa256ee8b085e4776f17603383e472ca7b2ae33b429bdff2404eecc5",
   "eth_abi_encode_transfer": "200:f3821dc02cb03243d5fbf7cefec6f65fe900ab764b7f1d3a919ce8e2abc12c42",

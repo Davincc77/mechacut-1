@@ -1,0 +1,8 @@
+{
+ "name": "energy_class_2019_2016_gap_pin",
+ "path": "/api/v1/energy/class",
+ "body": {
+  "group": "2019/2016",
+  "index": "41.5"
+ }
+}
