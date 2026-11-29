@@ -842,6 +842,9 @@ TABLE = (
      "hmac sign verify webhook authenticity shared secret signature "
      "inter-agent trust signer vérifier signature secret partagé "
      "hmac assinar verificar assinatura segredo compartilhado"),
+    ("fx_cross_named_direction", "/api/v1/fx/cross", "numbers",
+     "taux croise derive de jambes nommees, fraction exacte",
+     "cross change pair base quote derive graphe chemin fraction exacte iso mineure arrondi mode jambes nommees"),
     ("display_eei_eu", "/api/v1/display/eei", "checks",
      "EEI et classe d'un ecran, equation officielle debrouillee",
      "display ecran eprel telemoniteur enseigne luminance tanh classe label fiche puissance surface allowance derive"),
@@ -1486,7 +1489,15 @@ def manifest_text(version):
           # DEJA ailleurs » dedoublonne). Mesure : -212 octets rendus,
           # +26 au pointeur, marge 10 -> ~160.
           + "packs: /SKILL-<pack>.md; "
-          "plain line=free;"
+          # b154 elagage MESURE (+fx_cross, 41 octets a payer ; marge etait 26) :
+          # « plain line=free » COUPE — la convention se lit dans les lignes
+          # PRICING du listing long (« free : %d endpoints, forever ») et
+          # le tier vit sur chaque ligne plafonnee (claims constants,
+          # consigne b102) ; « : /route?q= » coupe du drapeau de fold — le
+          # /route vit dans DISCOVERY du listing long, SKILL.md et la page
+          # elsewhere ; le drapeau « dense fold » reste, nomme lui-meme
+          # (b125). MARGE FINALE MESUREE : 11 octets (8 989/9 000).
+          
           # b153 elagage MESURE (+display_eei_eu, 37 octets a payer ;
           # marge etait 14) : « POSTs sha256 », « 400s name+expected » et « error=repair »
           # COUPES de la tete — les trois vivent MOT POUR MOT dans kit.howto.p3 de la
@@ -1613,7 +1624,7 @@ def manifest_text(version):
         # lit), les deux pointeurs de purpose vivent, 217 lignes.
         body = render(False, None)
         ls = body.split("\n")
-        ls[0] += (" | dense fold: /route?q=")
+        ls[0] += (" | dense fold")
         body = "\n".join(ls)
     return body + "# sha256=" + _sha(body.rstrip("\n")) + "\n"
 

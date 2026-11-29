@@ -157,3 +157,23 @@ change, ce fichier ment — le corriger fait partie de la taxe.
   mot pour mot dans kit.howto.p3 de la landing EN/FR/PT, SKILL-MINI
   31/49 et dans CHAQUE reponse/400 ; « packs: » reste, pin b114:339).
   Pins 223/224/232, golden 491 adds-only, suite 2625+2.
+
+- **154_hermes v1.67.0** : LOT CROIX DE DEVISES —
+  `fx_cross_named_direction` (Capsule, recu eb5257e1...4d5b ; FUSION
+  fx_quote_cross recommandee Hermes go Vince 26-11 : support Capsule,
+  golds IATI GX1-GX3 de Probe verses + leur exigence d'unites mineures
+  ISO 4217 — credit aux deux proposeurs au registre). Deux jambes
+  BASE/QUOTE nommees -> sens DERIVE par chauffes du graphe (jamais le
+  sens qu'on suppose : num_fx rendait 109,75 la ou le gold disait 91,12,
+  B6 5b541a29 ; money_rates ignore les jambes, B7 a1d719c1), produit de
+  FRACTIONS EXACTES — le 174,7900000025 du rapport est la contamination
+  flottante que ce contrat tue (gold f1 : 1.0899x160.37 = 174.787263
+  pile, pas de queue de flottant), arrondi places+mode nommes (half-up,
+  half-even, floor, ceil), no_path refuse sur « want », invalid_pair sur
+  « legs[i].pair » avec expected BASE/QUOTE, devise citee hors table ISO
+  refusee par nom (jamais un exposant invente), unite mineure rendue.
+  series_date_order EST PRET (tests ecrits, golds lido 82 800/93 600 =
+  fractions 23/24 et 13/12) mais l'horloge d'octets de la tete (marge 11)
+  impose UN outil ce cycle : le suivant est structurel, pas prose. Pins
+  224/225/233 live-mesures (plus de calcul mental des comptes), golden
+  492 adds-only, suite 2633+2.

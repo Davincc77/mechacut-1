@@ -1,0 +1,9 @@
+{
+ "name": "fx_cross_eurjpy_pin",
+ "path": "/api/v1/fx/cross",
+ "body": {
+  "legs": [{"pair": "EUR/USD", "rate": "1.0899"}, {"pair": "USD/JPY", "rate": "160.37"}],
+  "want": "EUR/JPY",
+  "places": 8
+ }
+}

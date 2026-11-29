@@ -287,6 +287,7 @@ import edtfkit
 import archikit
 import energykit
 import eekit
+import fxkit
 import chi2kit
 import juliankit
 import pep440kit
@@ -425,7 +426,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.66.0",
+    version="1.67.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -5987,6 +5988,37 @@ def api_display_eei(req: DisplayEeiRequest):
     return err if err else body
 
 
+# -------------------------------- bundle 154_hermes: croix de devises
+
+class FxCrossRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    legs: list
+    want: str
+    places: Any
+    mode: Optional[str] = "half-up"
+
+
+def run_fx_cross_named_direction(args: dict):
+    try:
+        req = FxCrossRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e),
+                                 tool="fx_cross_named_direction")
+    try:
+        out = fxkit.fx_cross(req.legs, req.want, req.places, req.mode)
+    except fxkit.FxError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="fx_cross_named_direction")
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/fx/cross")
+def api_fx_cross(req: FxCrossRequest):
+    body, err = run_fx_cross_named_direction(req.model_dump())
+    return err if err else body
+
+
 # --------------------------------------------- bundle 7.1: text tools
 
 class TextCountRequest(BaseModel):
@@ -8792,6 +8824,7 @@ TOOL_RUN = {
            "euro_legacy_convert": run_euro_legacy_convert,
            "energy_class_eu": run_energy_class_eu,
            "display_eei_eu": run_display_eei_eu,
+           "fx_cross_named_direction": run_fx_cross_named_direction,
            "stats_chi2": run_stats_chi2,
            "benford_digit_test": run_benford_digit_test,
            "date_julian_gregorian": run_date_julian_gregorian,
@@ -11440,6 +11473,30 @@ MCP_TOOLS = [
                           "lettre publiee, pour le verdict"},
              "range": {"type": "string", "enum": ["SDR", "HDR"]}},
              "required": ["area_dm2", "power_w", "kind"]}},
+        {"name": "fx_cross_named_direction",
+         "description": "Le taux croisé d’une paire visee, DERIVE "
+                        "des jambes BASE/QUOTE nommees que vous fournissez "
+                        "(chauffe du graphe, produit de fractions EXACTES "
+                        "— jamais de virgule flottante : le "
+                        "174,7900000025 des relevés est la "
+                        "contamination que ce contrat tue), arrondi à "
+                        "chiffres et mode nommés (half-up, "
+                        "half-even, floor, ceil), plus l’unité "
+                        "mineure ISO 4217 de la devise citée. Pas de "
+                        "chemin : no_path nommé sur « want ». "
+                        "Paire mal formée : invalid_pair sur "
+                        "« legs[i].pair ». La porte n’a "
+                        "JAMAIS de taux du marché : elle ne devine "
+                        "rien, elle dérive ce qu’on lui donne.",
+         "inputSchema": {"type": "object", "properties": {
+             "legs": {"type": "array", "items": {"type": "object",
+                        "properties": {"pair": {"type": "string"},
+                                       "rate": {"type": "string"}}}},
+             "want": {"type": "string"},
+             "places": {"type": ["integer", "string"]},
+             "mode": {"type": "string", "enum": ["half-up", "half-even",
+                        "floor", "ceil"]}},
+             "required": ["legs", "want", "places"]}},
     {
         "name": "text_mojibake",
         "description": (
