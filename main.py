@@ -351,13 +351,18 @@ import units
 # reviewer owns them — zh-Hans is pending such a review and stays out.
 _LOCALES_DIR = Path(__file__).resolve().parent / "locales"
 _LANDING_TEMPLATE = Path(__file__).resolve().parent / "static" / "landing.html"
+_TOOLS_TEMPLATE = Path(__file__).resolve().parent / "static" / "tools.html"
 _LANG_CODES = ("en", "fr", "pt")
 
 
 def _load_landing() -> Dict[str, str]:
     if not _LANDING_TEMPLATE.exists() or not _LOCALES_DIR.exists():
         return {}
-    tpl = _LANDING_TEMPLATE.read_text(encoding="utf-8")
+    return _fill_pages(_LANDING_TEMPLATE)
+
+
+def _fill_pages(tpl_path: Path) -> Dict[str, str]:
+    tpl = tpl_path.read_text(encoding="utf-8")
     out = {}
     for code in _LANG_CODES:
         cat = json.loads((_LOCALES_DIR / f"{code}.json").read_text(encoding="utf-8"))
@@ -371,6 +376,7 @@ def _load_landing() -> Dict[str, str]:
 
 
 LANDING = _load_landing()
+TOOLS = _fill_pages(_TOOLS_TEMPLATE) if _TOOLS_TEMPLATE.exists() else {}
 
 
 def _pick_lang(request: Request) -> str:
@@ -3144,6 +3150,37 @@ def run_money_split(args: dict):
 @app.post("/api/v1/money/split")
 def api_money_split(req: MoneySplitRequest):
     body, err = run_money_split(req.model_dump())
+    return err if err else body
+
+
+# --------------------------------------------- bundle 148: basket split
+
+class MoneySplitBasketRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    total_charged: str
+    baskets: List[Any]
+    base: Literal["subtotal"] = "subtotal"
+
+
+def run_money_split_basket(args: dict):
+    try:
+        req = MoneySplitBasketRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e))
+    try:
+        out = money.money_split_basket(req.total_charged, req.baskets, req.base)
+    except money.MoneyError as e:
+        return None, bad_request(
+            [{"field": "baskets", "message": str(e),
+              "expected": "[{id, subtotal}] non-empty, decimal strings; "
+                          "total_charged a plain decimal string"}])
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/money/split-basket")
+def api_money_split_basket(req: MoneySplitBasketRequest):
+    body, err = run_money_split_basket(req.model_dump())
     return err if err else body
 
 
@@ -8442,6 +8479,7 @@ TOOL_RUN = {
            "units_convert": run_units_convert,
            "money_prorate": run_money_prorate,
            "money_split": run_money_split,
+           "money_split_basket": run_money_split_basket,
            "money_settle": run_money_settle,
            "money_payscale": run_money_payscale,
            "number_spell": run_number_spell,
@@ -9309,6 +9347,27 @@ MCP_TOOLS = [
                                  "description": "[name | {name, weight?}]"},
                 "mode": {"type": "string", "enum": ["remainder_order"],
                          "default": "remainder_order"},
+            },
+        },
+    },
+    {
+        "name": "money_split_basket",
+        "description": (
+            "Split a FINAL CHARGED total across declared item baskets by "
+            "their named sub-totals: the real discount/tax delta is NAMED "
+            "(sum(subs) - total), never guessed, allocated proportionally, "
+            "cent-exact, remainder closed. The 'who got the extra cent' is "
+            "a function of basket order, never hashing luck. Free."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["total_charged", "baskets"],
+            "properties": {
+                "total_charged": {"type": "string"},
+                "baskets": {"type": "array",
+                            "description": "[{id, subtotal}] decimal strings"},
+                "base": {"type": "string", "enum": ["subtotal"],
+                         "default": "subtotal"},
             },
         },
     },
@@ -15487,6 +15546,15 @@ def index(request: Request):
                    "and scene breakdowns are Moovicut, the sister product: "
                    "https://moovicut.studio"),
     }
+
+
+@app.get("/tools")
+def tools_page(request: Request):
+    accept = request.headers.get("accept", "")
+    if TOOLS and "text/html" in accept:
+        return HTMLResponse(TOOLS[_pick_lang(request)])
+    # fallback (non-browser client): point to the manifest, the real catalogue
+    return {"catalogue": "/agent/manifest", "tools_root": "/"}
 
 
 @app.get("/SKILL.md", response_class=PlainTextResponse)

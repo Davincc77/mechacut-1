@@ -298,6 +298,64 @@ def money_split(total, participants, mode="remainder_order"):
             "mode": mode}
 
 
+def money_split_basket(total_charged, baskets, base="subtotal"):
+    """Split a FINAL CHARGED total across declared item baskets by their
+    named sub-totals. The real discount/tax delta is NAMED, never guessed:
+    sum(subtotals) - total_charged is the visible drift between what the
+    items declared and what was actually charged, allocated back over each
+    basket proportionally to its subtotal, cent-exact, remainder closed.
+
+    base is the allocation key of each basket (default "subtotal"). Each
+    basket is {id, <base>} with <base> a plain decimal string. Remainder
+    rule = "remainder_order" (floor shares, leftover cents to first baskets
+    in list order by fractional part desc, ties by order) — the same closed
+    rule as money_split, so the "who got the extra cent" is a function of
+    position, never of hashing luck.
+    """
+    if not isinstance(baskets, list) or not baskets:
+        raise MoneyError("baskets must be a non-empty list")
+    ids, subtots, weights = [], [], []
+    for b in baskets:
+        if not isinstance(b, dict) or "id" not in b or base not in b:
+            raise MoneyError("each basket must be {id, %s}" % base)
+        ids.append(str(b["id"]))
+        try:
+            v = _dec(b[base])
+        except Exception:
+            raise MoneyError("basket %r %s must be a decimal string"
+                             % (b.get("id"), base))
+        if v < 0:
+            raise MoneyError("basket %r %s must be >= 0" % (b.get("id"), base))
+        subtots.append(v)
+        weights.append(v)
+    amt = _d(total_charged)
+    total_w = sum(weights)
+    if total_w == 0:
+        raise MoneyError("total %s is zero" % base)
+    cents = amt * 100
+    raw = [cents * w / total_w for w in weights]
+    floors = [r.quantize(Decimal(1), rounding=ROUND_FLOOR) for r in raw]
+    leftover = int(cents.quantize(Decimal("0.01"),
+                                  rounding=ROUND_HALF_EVEN)
+                   - sum(floors))
+    if leftover < 0:
+        leftover = 0
+    order = sorted(range(len(raw)),
+                   key=lambda i: (-(raw[i] - floors[i]), i))
+    shares_c = list(floors)
+    for k in range(leftover):
+        shares_c[order[k % len(order)]] += 1
+    out = []
+    for ident, s in zip(ids, shares_c):
+        d = (s / Decimal(100)).quantize(Decimal("0.01"))
+        out.append({"id": ident, "pay": format(d, "f")})
+    assigned = sum(Decimal(x["pay"]) for x in out)
+    return {"shares": out, "remainder": format(amt - assigned, "f"),
+            "allocation_base_named": base,
+            "discount_real": format(sum(subtots) - amt, "f"),
+            "total": format(amt, "f")}
+
+
 ISO_DECIMALS = {
     "USD": 2, "EUR": 2, "GBP": 2, "BRL": 2, "INR": 2, "CAD": 2, "AUD": 2,
     "CHF": 2, "CNY": 2, "MXN": 2, "ARS": 2, "ZAR": 2, "TRY": 2, "SAR": 2,

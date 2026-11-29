@@ -453,6 +453,11 @@ TABLE = (
      "cent-exact split, closed remainder rule",
      "money split bill participants cents remainder share friends evenly "
      "tip partage centavos"),
+    ("money_split_basket", "/api/v1/money/split-basket", "numbers",
+     "split final total across named subtotal baskets",
+     "basket split final charged total subtotal declared allocation base "
+     "named discount real tax delta proportional cent exact remainder "
+     "closed panier répartition sous-total remise réelle nommée facturé"),
     ("money_settle", "/api/v1/money/settle", "numbers",
      "who owes whom: advances netted, noncash face|cash|none, minimal "
      "transfers, named forgiveness",

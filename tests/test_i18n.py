@@ -24,8 +24,11 @@ def _catalog(code):
 
 
 def _template_tokens():
-    tpl = (ROOT / "static" / "landing.html").read_text(encoding="utf-8")
-    return set(re.findall(r"\{\{([A-Za-z0-9._]+)\}\}", tpl))
+    toks = set()
+    for name in ("landing.html", "tools.html"):
+        tpl = (ROOT / "static" / name).read_text(encoding="utf-8")
+        toks |= set(re.findall(r"\{\{([A-Za-z0-9._]+)\}\}", tpl))
+    return toks
 
 
 def test_lang_codes_match_loader():

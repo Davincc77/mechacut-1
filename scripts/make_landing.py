@@ -1167,13 +1167,7 @@ TEMPLATE = """<!DOCTYPE html>
       <h2>{{bundles.h2}}</h2>
       <p class="quote">{{bundles.creed}}</p>
       <p class="tiers" style="color: var(--muted); max-width: 720px; margin-bottom: 26px;">{{bundles.intro}}</p>
-      <div class="catbar">
-        <input id="catsearch" type="search" placeholder="{{cat.search}}" aria-label="{{cat.search}}">
-        <span class="cathits" id="cathits" data-tpl="{{cat.hits}}"></span>
-      </div>
-      <div id="cattray">
-{{bundles_grid}}
-      </div>
+      <p class="packlinks" style="max-width: 720px;"><a href="/tools">{{nav.tools}} →</a></p>
     </section>
     <aside class="tpanel" id="tpanel" hidden>
       <div class="tphead">
@@ -1898,6 +1892,8 @@ PURPOSES = {  # catalogue FR/PT — traduits 24-11 par trois enfants,
             "totaux déclarés de facture vs arithmétique exacte, deltas signés",
         "money_split":
             "répartition exacte au centime, règle de reste fermée",
+        "money_split_basket":
+            "répartit un TOTAL FACTURÉ sur des paniers déclarés — remise réelle NOMMÉE, au centime",
         "number_spell":
             "montant → en lettres FR/EN/PT",
         "net_ip":
@@ -2344,6 +2340,8 @@ PURPOSES = {  # catalogue FR/PT — traduits 24-11 par trois enfants,
             "totais declarados da fatura vs aritmética exata, deltas com sinal",
         "money_split":
             "divisão exata em centavos, regra de resto fechada",
+        "money_split_basket":
+            "divide um TOTAL COBRADO por cestas declaradas — desconto real NOMEADO, ao centavo",
         "number_spell":
             "valor → por extenso FR/EN/PT",
         "net_ip":

@@ -365,7 +365,7 @@ def test_j4_leurre_lave_vue():
 # ------------------------------------------------- vitrine & compteurs
 def test_k1_landing_carte_exactement_une_x3():
     for lang in ("en", "fr", "pt"):
-        html = main.LANDING[lang]
+        html = main.TOOLS[lang]
         assert html.count('data-tool="agent_tooltrim"') == 1, lang
 
 

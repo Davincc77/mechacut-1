@@ -23,8 +23,13 @@ def _landing(lang="fr"):
     return LANDING[lang]
 
 
+def _tools(lang="fr"):
+    from main import TOOLS
+    return TOOLS[lang]
+
+
 def test_every_tool_has_exactly_one_card():
-    html = _landing()
+    html = _tools()
     for name, _p, _pk, _u, _t in routing.TABLE:
         assert html.count('data-tool="%s"' % name) == 1, name
 
@@ -124,18 +129,22 @@ def test_landing_budget():
 
 def test_landing_contract():
     html = _landing()
-    assert 'id="catsearch"' in html and "</script>" in html
-    assert 'data-f="x=all"' in html
-    assert 'id="tpanel"' in html and "hidden" in html
+    assert "</script>" in html
     assert "@media (max-width: 480px)" in html
     assert "@media (max-width: 1100px)" in html
     assert 'class="navbtn"' in html
-    assert 'class="tblwrap"' in html
     assert '<link rel="canonical" href="https://mechacut.studio/">' in html
 
 
+def test_tools_contract():
+    html = _tools()
+    assert 'id="catsearch"' in html and "</script>" in html
+    assert 'data-f="x=all"' in html
+    assert 'id="tpanel"' in html and "hidden" in html
+
+
 def test_hits_marker_survives_single_pass():
-    html = _landing("en")
+    html = _tools("en")
     m = re.search(r'data-tpl="([^"]*)"', html)
     assert m and "~n~" in m.group(1) and "~t~" in m.group(1)
     for lang in ("en", "fr", "pt"):
