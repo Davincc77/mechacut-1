@@ -219,6 +219,19 @@ class TestVetoDroitFenetre(unittest.TestCase):
             self.assertNotIn(r["tool"],
                              ("shop_shipping_deadline", "shop_withdrawal"))
 
+    def test_classe_b152_allemagne_tue_serie_dates(self):
+        # Radar 22h31 : le même leurre a glissé vers series_date_order
+        # (« order » du NOM + « deadline »→date) — la suite de dates
+        # range des horodatages, elle ne répond JAMAIS à une action de
+        # droit étrangère. Un pays HORS table nommé en contexte légal
+        # ne doit rien prescrire (classe b109 étendue, racines fermées).
+        tools = [r["tool"] for r in
+                 routing.route("withdrawal germany online order deadline",
+                               top=5)]
+        self.assertNotIn("series_date_order", tools)
+        # le leurre reste muet au total (rien à prescrire)
+        self.assertEqual(tools, [])
+
     def test_walmart_us_survit(self):
         tools = [r["tool"] for r in
                  routing.route("walmart return deadline january 31",

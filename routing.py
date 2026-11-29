@@ -2142,6 +2142,17 @@ def route(query, top=5):
             continue
         if name == "shop_shipping_deadline" and vshipout:
             continue
+        # CLASSE b152 — veto DROIT-FENÊTRE sur la table numérique de
+        # série de dates (radar 22h31, pêché, suivi, réparé). Le même
+        # leurre que b109 (« withdrawal germany online order
+        # deadline ») avait glissé de shop_shipping_deadline (tué
+        # b109) vers series_date_order (score 4, « order » du NOM +
+        # « deadline »→date) : l'outil range une suite d'horodatages,
+        # il ne répond JAMAIS à une action de droit étrangère. Un
+        # pays HORS table nommé dans un contexte légal ne doit rien
+        # prescrire — la suite de dates ne connaît aucune juridiction.
+        if name == "series_date_order" and vforeign:
+            continue
         if name == "shop_soldes_be" and (vsoldes_out or vtabled) \
                 and not vbename:
             continue
