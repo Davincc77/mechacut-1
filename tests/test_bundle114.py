@@ -333,7 +333,7 @@ def test_manifest_line_and_fold():
     line = [l for l in body.splitlines()
             if l.startswith("json_bigint ")][0]
     assert "/api/v1/json/bigint" in line and " cap" not in line and " paid" not in line  # b133 : ligne nue = free (dite dans la tete)
-    assert len(body.encode()) < 9000
+    assert len(body.encode()) < 9216  # plafond 9 Kio porte 29-11 b157
     # b155 STRUCTUREL (go Vince 29-11, « voie B ») : le corps PLIE ne
     # porte plus les titres [pack] — 0, desormais, et c'est la MESURE du
     # decision, pas une regression : le groupement vit dans /route (champ

@@ -1,0 +1,14 @@
+{
+ "name": "seat_dhondt_g2_divergence_pin",
+ "path": "/api/v1/vote/seats",
+ "body": {
+  "method": "dhondt",
+  "seats": 10,
+  "votes": {
+   "A": 100000,
+   "B": 90000,
+   "C": 40000,
+   "D": 30000
+  }
+ }
+}

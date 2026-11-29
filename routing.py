@@ -842,6 +842,16 @@ TABLE = (
      "hmac sign verify webhook authenticity shared secret signature "
      "inter-agent trust signer vérifier signature secret partagé "
      "hmac assinar verificar assinatura segredo compartilhado"),
+    ("standings_tiebreak_named", "/api/v1/sport/standings", "checks",
+     "classement sportif, departage face-a-face calcule regle nommee",
+     "standings league table tiebreak head to face rfef la liga "
+     "classement match goal difference points"),
+    ("weighted_mean_exact", "/api/v1/math/weighted-mean", "numbers",
+     "moyenne ponderee fraction exacte somme des poids rendue",
+     "weighted mean average ponderee fraction moyenne stats exact"),
+    ("seat_allocation", "/api/v1/vote/seats", "logic",
+     "repartition de sieges, methode nommee dhondt sainte lague hare",
+     "seat allocation votes method dhondt sainte lague hare quota seuil tie siege election"),
     ("eu_vat_rate_table", "/api/v1/vat/rates", "numbers",
      "taux de TVA officiel par pays, date et categorie (TEDB)",
      "vat tva tedb taux standard reduced super exempt country date member declare drift facture invoice commission union liste publiee"),

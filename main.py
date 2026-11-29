@@ -290,6 +290,9 @@ import eekit
 import fxkit
 import serieskit
 import vatkit
+import meankit
+import seatskit
+import standingskit
 import chi2kit
 import juliankit
 import pep440kit
@@ -428,7 +431,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.69.0",
+    version="1.70.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -6080,6 +6083,100 @@ def api_vat_rates(req: VatRatesRequest):
     return err if err else body
 
 
+# ------------------------- bundle 157_hermes: trio verification (157)
+
+class SeatAllocRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    method: str
+    seats: int
+    votes: Dict[str, Union[int, str]]
+    threshold: Optional[Union[int, str]] = None
+
+
+def run_seat_allocation(args: dict):
+    try:
+        req = SeatAllocRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e), tool="seat_allocation")
+    try:
+        out = seatskit.allocate(req.method, req.seats, req.votes,
+                                req.threshold)
+    except seatskit.SeatError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="seat_allocation")
+    out["sha256"] = canon(out)
+    return out, None
+
+
+class StandingsRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    regulation: str
+    teams: List[Dict[str, Any]]
+    results: Optional[List[Dict[str, Any]]] = None
+    points_win: Optional[int] = None
+    points_draw: Optional[int] = None
+
+
+def run_standings_tiebreak_named(args: dict):
+    try:
+        req = StandingsRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e),
+                                 tool="standings_tiebreak_named")
+    try:
+        kw = {}
+        if req.points_win is not None:
+            kw["points_win"] = req.points_win
+        if req.points_draw is not None:
+            kw["points_draw"] = req.points_draw
+        out = standingskit.rank(req.regulation, req.teams, req.results,
+                                **kw)
+    except standingskit.StandingsError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="standings_tiebreak_named")
+    out["sha256"] = canon(out)
+    return out, None
+
+
+class WeightedMeanRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    values: List[Union[int, str]]
+    weights: List[Union[int, str]]
+
+
+def run_weighted_mean_exact(args: dict):
+    try:
+        req = WeightedMeanRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e),
+                                 tool="weighted_mean_exact")
+    try:
+        out = meankit.weighted_mean(req.values, req.weights)
+    except meankit.MeanError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="weighted_mean_exact")
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/vote/seats")
+def api_vote_seats(req: SeatAllocRequest):
+    body, err = run_seat_allocation(req.model_dump())
+    return err if err else body
+
+
+@app.post("/api/v1/sport/standings")
+def api_sport_standings(req: StandingsRequest):
+    body, err = run_standings_tiebreak_named(req.model_dump())
+    return err if err else body
+
+
+@app.post("/api/v1/math/weighted-mean")
+def api_weighted_mean(req: WeightedMeanRequest):
+    body, err = run_weighted_mean_exact(req.model_dump())
+    return err if err else body
+
+
 # --------------------------------------------- bundle 7.1: text tools
 
 class TextCountRequest(BaseModel):
@@ -8888,6 +8985,9 @@ TOOL_RUN = {
            "fx_cross_named_direction": run_fx_cross_named_direction,
            "series_date_order": run_series_date_order,
            "eu_vat_rate_table": run_eu_vat_rate_table,
+           "seat_allocation": run_seat_allocation,
+           "standings_tiebreak_named": run_standings_tiebreak_named,
+           "weighted_mean_exact": run_weighted_mean_exact,
            "stats_chi2": run_stats_chi2,
            "benford_digit_test": run_benford_digit_test,
            "date_julian_gregorian": run_date_julian_gregorian,
@@ -11606,6 +11706,46 @@ MCP_TOOLS = [
              "declared": {"type": "string", "description":
                           "le pourcentage que le document affirme"}},
              "required": ["country", "date"]}},
+        {"name": "seat_allocation",
+         "description": "Repartition de sieges a METHODE NOMMEE parmi "
+                        "dhondt / sainte_lague / hare_lr (la douleur "
+                        "tracee : money_split devinait le plus fort "
+                        "reste et rendait 29/7 contre le 30/6 publie). "
+                        "Fraction exacte ; seuil = exclusion DITE ; "
+                        "egalite au dernier siege = tie NOMMEE, la porte "
+                        "ne tire pas au sort a la place d'une regle "
+                        "nationale.",
+         "inputSchema": {"type": "object", "properties": {
+             "method": {"type": "string",
+                        "enum": ["dhondt", "sainte_lague", "hare_lr"]},
+             "seats": {"type": "integer"},
+             "votes": {"type": "object"},
+             "threshold": {"type": "string"}},
+             "required": ["method", "seats", "votes"]}},
+        {"name": "standings_tiebreak_named",
+         "description": "Classement sportif dont le departage est CALCULE "
+                        "sur les rencontres, pas fourni en cle : face-a-"
+                        "face RFEF (laliga_rfef_2019) ou difference "
+                        "simple (goal_diff_then_goals). La douleur B9 : "
+                        "deux ordres LaLiga faux car le general prime "
+                        "sur le direct dans les tetes. Ex aequo clos = "
+                        "tie_unresolved nomme.",
+         "inputSchema": {"type": "object", "properties": {
+             "regulation": {"type": "string", "enum": ["laliga_rfef_2019",
+                            "goal_diff_then_goals"]},
+             "teams": {"type": "array", "items": {"type": "object"}},
+             "results": {"type": "array", "items": {"type": "object"}}},
+             "required": ["regulation", "teams"]}},
+        {"name": "weighted_mean_exact",
+         "description": "Moyenne ponderee en FRACTION REDUITE exacte "
+                        "(147/16, pas un decimal de complaisance) + "
+                        "somme des poids rendue + rendu decimal NOMME "
+                        "(exact si fini, arrondi dit sinon). math_calc "
+                        "ne donnait que la decimale.",
+         "inputSchema": {"type": "object", "properties": {
+             "values": {"type": "array", "items": {"type": "string"}},
+             "weights": {"type": "array", "items": {"type": "string"}}},
+             "required": ["values", "weights"]}},
     {
         "name": "text_mojibake",
         "description": (

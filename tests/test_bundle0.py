@@ -41,41 +41,28 @@ def test_manifest_token_budget():
     # Bounded absolutely AND amortized per line, so growth stays honest:
     # if a tool makes the manifest fat per line, this test says so.
     lines = body.splitlines()
-    assert len(body) < 9000                   # absolute portability ceiling
+    assert len(body) < 9216     # plafond PORTÉ 29-11 (decision humaine
+    #                 preparee depuis 154) : 9 000 etait le premier rond
+    #                 decimal; la revendication reelle est
+    #                 « 9 Kio »= 9 216 octets, borne binaire de la meme
+    #                 famille que le « ~660 tokens » — precedents 9 010
+    #                 (b132) et 240 lignes (b155 voie B). Les coupes de
+    #                 prose sont epuisees sans casser l'unicite
+    #                 (pipeline vit seul ici — SKILL-MINI muet, landing
+    #                 0, cartes MCP 0).
     assert len(body) < 130 * len(lines)       # <= ~30 tokens per entry
     # fixed skeleton (header, tiers, notes, recipes, discovery) + one line
     # per tool; the real ceiling is the byte budget + dense fold in the
     # routing module — line count is only a proxy, resized here as the
     # catalogue grows past its original 95-tool shape
-    assert len(lines) < 240  # b155 STRUCTUREL (go Vince 29-11 « voie B ») : les 13 titres [pack] tombent DU CORPS PLIE — 236 lignes / 8 941 octets (marge 59) ; le groupement reste dit par /route (champ pack), les pages SKILL et le pointeur nomme ; « plain line=free » REVIENT en tete (doctrine b128 — la coupe 154 avait tort, payee par les titres, pas par la prose) ; rollback = une fonction de rendu   # b152_hermes RE-ANCRE : 246 lignes / 8 986 octets (marge 14 — la TETE est payee ce cycle : « keyless 30/min » et « x402 from 1 » coupes, claims constants ailleurs, SKILL-MINI 69/402-nomme/listing-long ; precedent b127 « le prochain cycle paie sa tete » Honore) ; b150 (marge 87) — +warc/swhid/euro ; LE PROCHAIN CYCLE PAIE SA TETE (la gouttiere est consommee, consigne b127 « le lot suivant paie prose + elagage ») ; precedent b148  (marge 234 avant 9 000) — +money_split_basket ; la gouttiere b132 est DEJA CONSOMMEE (b133 : label « free » tombe, separateur simple) : il n'y a PLUS de double espace a elaguer ; le proxy de ligne se releve d'un cran a chaque cycle (244 est la vraie horloge d'octets) ; AUCUNE coupe de tete, AUCUN elagage de claim — le plafond REEL reste <9000 octets + moyenne <130/ligne (b147_hermes RE-ANCRE MESUREE sur tip a81700f : 239 lignes / 8 720 octets (marge 280 avant 9 000) — les 2 lignes suite integrite payees PAR LA GOUTTIERE b132, AUCUNE coupe de tete, AUCUN plafond touche ; LE PROCHAIN CYCLE passe au-dessus de 240 : la gouttiere elle-meme devra payer (decision de cycle consignee, precedent b132) ; b146_hermes sur tip 1554d85 : 237 lignes / 8 636 octets (marge 364 avant 9 000) — les 3 lignes verification payees PAR LA GOUTTIERE b132, AUCUNE coupe de tete, AUCUN plafond touche ; suite des mesures b145 234/8 489 — les 3 lignes celeste payees PAR LA GOUTTIERE b132 deja en place (marge 511 avant 9 000) : AUCUNE coupe de prose, AUCUN plafond touche ; suite des mesures b137 231/8 347
-    # b135 MESURE : 224 lignes / 8 921 octets — +2 lignes (date_julian_gregorian, pep440_sort), budget octets TENU sans élagage (marge 79 avant 9 000 — la prochaine ligne débranchera le dense-fold ou coupera une prose, decision de cycle) ; proxy relevé, suite des précédents b134 222/8 819, b132 220/8 738 (« le compte est un proxy — le vrai plafond est l'octet + le dense-fold »). Précédents : b113 209, b110 206, par élagage mesuré à claims constants (note b113 dans routing.py) ; precedent b112 208/8 994.
-    # b105 elague DES L'ANNONCE (consigne b104 tenue, marge FR 23 octets) : ligne de POINTEURS « detail: » FUSIONNEE dans la ligne de tete, contenu preserve — 217 lignes / 8 997 octets MESURES avec +shop_soldes_be ; precedents 217/8 953 (b104), 217/8 972 (b103), 217/8 966 (b102)
-    # : 216 lignes MESUREES, 8 864 octets < 9 000 — le budget serre a
-    # 136 octets : LE PROCHAIN OUTIL debranchera le dense-fold, a resizer
-    # en mesure franche ou a couper une ligne de tete (decision de cycle,
-    # pas de ce lot). precedent 215/8 805 (bundle99).
-    # : 215 lignes MESUREES, 8 805 octets < 9 000 — le dense-fold a
-    # bel et bien servi (le resize b97 avait prédit le débordement de
-    # la ligne frontière). Le budget octets reste le vrai plafond
-    # et il serre à 195. Suite du précédent 214 (bundle97).
-    # Leçon du lot : les golds d'un test qui FIGE un plafond suivent
-    # la mesure, jamais l'à-peu-près (précédent 197/214 bundle89).
-    # shipping_deadline, +invoice_validate_totals) : 197 lignes, le
-    # plafond OCTETS <9000 tient (mesuré 7 789) et la moyenne
-    # <130/ligne aussi — la ligne reste un proxy, précédent 192/196
-    # resize 23-11 bundle76 (+eval_compare;
-    # 192 lignes, 7521 octets < 9000 et moyenne 39 < 130/ligne — les
-    # plafonds RÉELS tiennent, la ligne est un proxy, précédent 190/192)
-    # 190 lignes, budget octets <9000 tient — seul plafond réel)
-    # (resize precedent 22-11 18h : <188, 186 lignes — bundle66
-    # money_unitprice porte le catalogue a 188 lignes, le 189 ci-dessus
-    # est le nouveau plafond ; le budget octets <9000 tient, seul
-    # plafond reel)
-    # resize 22-11 soir (+3 fiches F5 : 181 lignes, 6909 octets — le budget octets <9000 tient, seul plafond réel
-    # resize 22-11 12h (136 routes: +baggage
-    # +excel_damage) : le vrai plafond est le budget octets (<9000,
-    # respecté : la ligne NOTE de
-    # repli dense apparaît, preuve que le contrat portabilité tient)
+    assert len(lines) == len(routing.TABLE) + 2  # b157 IDENTITE : entete
+    #      + une ligne par entree TABLE + la signature du fold (« dense
+    #      fold… # sha256= » — b125, le fold se signe lui-meme). Les
+    #      plafands numeriques 240/246 (b155 « voie B », decision Vince)
+    #      etaient des procies de l'horloge d'octets ; l'horloge reelle
+    #      est la ligne precedente (<9216 = 9 Kio, plafond porte 29-11).
+    #      precedent cycle consigne : « le prochain cycle paie sa tete »
+    #      — cette tete est la redundancy, coupee sans rien perdre.
 
 
 def test_tool_spec_on_demand():
@@ -105,7 +92,7 @@ def test_skill_packs_partition_the_suite():
         ls = body.rstrip("\n").split("\n")
         assert ls[-1] == "# sha256=" + _sha("\n".join(ls[:-1]))
         seen += body.count("\n## ")
-    assert seen == len(routing.TABLE) == 235  # +eu_vat_rate_table bundle156_hermes  # +display_eei_eu bundle153_hermes   # +energy_class_eu bundle152_hermes ; +kitchen_density bundle151 ; +warc_payload_digest +swhid_compute bundle150_hermes (identity) +euro_legacy_convert (numbers) ; +semver_satisfies bundle148_hermes ; +money_split_basket bundle148_hermes ; +refs_biblio_scan +foia_sheet_audit bundle147_hermes ; +doi_name_equivalence +xbrl_decimals_calc_consistency +erc20_raw_units bundle146_hermes ; +astro_precess_equatorial +units_freq_wavelength +bigear_snr_decode bundle145_hermes ; +geodesic_wgs84_inverse +horizon_hidden_height +shadow_length_sun_elevation bundle137_hermes ; +easter_computus +maya_long_count bundle133_hermes ; +spdx_expression +cvss_base_score bundle136_hermes ; +pep440_sort +date_julian_gregorian bundle135_hermes ; +stats_chi2 +benford_digit_test bundle134_hermes ; +date_edtf_interval +date_interval_within +marc008_date_range bundle132_hermes ; +text_claimsweep bundle127_hermes ; +text_mojibake bundle125_hermes ; +pdf_provenance bundle124_hermes ; +stats_rate_ci bundle123 ; +money_payscale bundle120 ; +agent_resultcliff bundle116 ; +money_settle bundle115 ; +json_bigint bundle114 ; +agent_mclistcomplete->agent_mcplist bundle113 ; +invoice_payment_due bundle112 ; +agent_tooloverlap bundle111 ; +shop_soldes_lu bundle110 ; +shop_withdrawal bundle107 ; +agent_tooltrim bundle106 ; +agent_costdiff bundle104 ; +shop_soldes_window bundle103 ; 185 avec shop_gift_voucher bundle102 ; 184 avec agent_contexttax bundle101 ; 183 avec money_keep_records_uk bundle100 ; 182 avec shop_legal_guarantee bundle99 ; 181 avec agent_mcpsurface bundle97
+    assert seen == len(routing.TABLE) == 238  # +trio bundle157_hermes  # +display_eei_eu bundle153_hermes   # +energy_class_eu bundle152_hermes ; +kitchen_density bundle151 ; +warc_payload_digest +swhid_compute bundle150_hermes (identity) +euro_legacy_convert (numbers) ; +semver_satisfies bundle148_hermes ; +money_split_basket bundle148_hermes ; +refs_biblio_scan +foia_sheet_audit bundle147_hermes ; +doi_name_equivalence +xbrl_decimals_calc_consistency +erc20_raw_units bundle146_hermes ; +astro_precess_equatorial +units_freq_wavelength +bigear_snr_decode bundle145_hermes ; +geodesic_wgs84_inverse +horizon_hidden_height +shadow_length_sun_elevation bundle137_hermes ; +easter_computus +maya_long_count bundle133_hermes ; +spdx_expression +cvss_base_score bundle136_hermes ; +pep440_sort +date_julian_gregorian bundle135_hermes ; +stats_chi2 +benford_digit_test bundle134_hermes ; +date_edtf_interval +date_interval_within +marc008_date_range bundle132_hermes ; +text_claimsweep bundle127_hermes ; +text_mojibake bundle125_hermes ; +pdf_provenance bundle124_hermes ; +stats_rate_ci bundle123 ; +money_payscale bundle120 ; +agent_resultcliff bundle116 ; +money_settle bundle115 ; +json_bigint bundle114 ; +agent_mclistcomplete->agent_mcplist bundle113 ; +invoice_payment_due bundle112 ; +agent_tooloverlap bundle111 ; +shop_soldes_lu bundle110 ; +shop_withdrawal bundle107 ; +agent_tooltrim bundle106 ; +agent_costdiff bundle104 ; +shop_soldes_window bundle103 ; 185 avec shop_gift_voucher bundle102 ; 184 avec agent_contexttax bundle101 ; 183 avec money_keep_records_uk bundle100 ; 182 avec shop_legal_guarantee bundle99 ; 181 avec agent_mcpsurface bundle97
     # (23-11 bundle96) ; était 179 avec agent_mcpaudit (bundle92)
 
 

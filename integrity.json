@@ -4406,6 +4406,22 @@
   },
   {
    "body": {
+    "values": [
+     "12",
+     "7.5"
+    ],
+    "weights": [
+     "3",
+     "5"
+    ]
+   },
+   "name": "mean_weighted_147_16_pin",
+   "path": "/api/v1/math/weighted-mean",
+   "sha256": "9463ae61b59136cfeb3e2912db13d37e15449f64802e85e5ccbf211f111bc4b5",
+   "status": 200
+  },
+  {
+   "body": {
     "as_of": "2026-11-22",
     "invoices": [
      {
@@ -6047,6 +6063,22 @@
   },
   {
    "body": {
+    "method": "dhondt",
+    "seats": 10,
+    "votes": {
+     "A": 100000,
+     "B": 90000,
+     "C": 40000,
+     "D": 30000
+    }
+   },
+   "name": "seat_dhondt_g2_divergence_pin",
+   "path": "/api/v1/vote/seats",
+   "sha256": "1dc8b3ed3dad1c046a8578f26236d9f2a17208c6c2b293aadee0f358ff14688b",
+   "status": 200
+  },
+  {
+   "body": {
     "text": "pay with 4111 1111 1111 1111 now"
    },
    "name": "secret_scan_luhn",
@@ -7226,6 +7258,47 @@
    "name": "ssh_fingerprint_ed25519",
    "path": "/api/v1/ssh/fingerprint",
    "sha256": "f0ea52d5248fdad1cc0bdba4d66cb85457c9168bad135ada3626a5a26be597de",
+   "status": 200
+  },
+  {
+   "body": {
+    "regulation": "laliga_rfef_2019",
+    "results": [
+     {
+      "ag": 1,
+      "away": "Y",
+      "hg": 2,
+      "home": "X"
+     },
+     {
+      "ag": 3,
+      "away": "X",
+      "hg": 0,
+      "home": "Y"
+     }
+    ],
+    "teams": [
+     {
+      "drawn": 3,
+      "ga": 55,
+      "gf": 60,
+      "lost": 16,
+      "name": "X",
+      "won": 19
+     },
+     {
+      "drawn": 3,
+      "ga": 55,
+      "gf": 85,
+      "lost": 16,
+      "name": "Y",
+      "won": 19
+     }
+    ]
+   },
+   "name": "standings_laliga_h2h_pin",
+   "path": "/api/v1/sport/standings",
+   "sha256": "7ed170bc1e3f7107ee20cafa0cc1b919b05a96ed4d5397e81c97bba7e7c97d53",
    "status": 200
   },
   {

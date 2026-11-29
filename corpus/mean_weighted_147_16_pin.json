@@ -1,0 +1,8 @@
+{
+ "name": "mean_weighted_147_16_pin",
+ "path": "/api/v1/math/weighted-mean",
+ "body": {
+  "values": ["12", "7.5"],
+  "weights": ["3", "5"]
+ }
+}

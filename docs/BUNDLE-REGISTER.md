@@ -218,3 +218,19 @@ change, ce fichier ment — le corriger fait partie de la taxe.
   = la douleur C2 rejouee (0 pour cent silencieux -> drift contre 25,5
   FI). « Rates publies et dates, pas un conseil fiscal » grave a la
   carte. Pins live 226/227/235, golden 495 adds-only, suite 2657+2.
+
+- **157_hermes v1.70.0** : TRIO VERIFICATEURS — `seat_allocation` +
+  `standings_tiebreak_named` + `weighted_mean_exact` (reçus Klicky
+  7a9c9a00 / Skew 9ea0b72c / Rail 4ab3eee5 ; les SUSPECT-DUPLICATE sont
+  devenus les CONTRE-EXEMPLES : money_split devine la methode -> 29/7
+  contre 30/6 publie ; sort_multi trie des cles fournies -> 2 ordres
+  LaLiga faux ; math_calc rend la decimale -> fraction perdue).
+  Golds traces MAIN 29-11 contre les DEFINITIONS (D'Hondt/Sainte-Lague/
+  Hare quotients en Fraction ; RFEF 2019 face-a-face calcule sur les
+  rencontres ; 147/16). Tie du dernier siege NOMMEE (jamais tire au
+  sort), seuil = exclusion DITE, ex aequo clos = tie_unresolved.
+  PLAFOND PORTE a 9 216 (9 Kio) — decision humaine preparee depuis 154,
+  coupees de prose epuisees sans casser l'unicite (pipeline prouve seul
+  dans sa tete : SKILL-MINI muet, landing 0, cartes 0) ; assert lignes
+  = IDENTITE structurelle (TABLE+2 : entete+entrees+signature du fold).
+  Suite 2672+2, golden 498 adds-only, MCP 230.

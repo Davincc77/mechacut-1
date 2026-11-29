@@ -1,0 +1,15 @@
+{
+ "name": "standings_laliga_h2h_pin",
+ "path": "/api/v1/sport/standings",
+ "body": {
+  "regulation": "laliga_rfef_2019",
+  "teams": [
+   { "name": "X", "won": 19, "drawn": 3, "lost": 16, "gf": 60, "ga": 55 },
+   { "name": "Y", "won": 19, "drawn": 3, "lost": 16, "gf": 85, "ga": 55 }
+  ],
+  "results": [
+   { "home": "X", "away": "Y", "hg": 2, "ag": 1 },
+   { "home": "Y", "away": "X", "hg": 0, "ag": 3 }
+  ]
+ }
+}
