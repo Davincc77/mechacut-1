@@ -7593,7 +7593,7 @@
    },
    "name": "vat_fi_2024_boundary_pin",
    "path": "/api/v1/vat/rates",
-   "sha256": "6236befa0a0df9780b8ce64681ac9bf6f41abf6748412adde05f0d270b09f6c7",
+   "sha256": "823857bb0ec12483768c0b39aacd4733685f2d0fb6f1f48e4fdf711f35525039",
    "status": 200
   },
   {
@@ -7604,7 +7604,7 @@
    },
    "name": "vat_ro_reduced_shift_pin",
    "path": "/api/v1/vat/rates",
-   "sha256": "55d596a94bd6a73b7bd3257625ffd9cd54ee69d2e7ef3d6fdea48fa5b7b7eb48",
+   "sha256": "ba4223e34ffc3dc5220af14a5b96e114bfb1e01509d18edea71e69c7212331dc",
    "status": 200
   },
   {
