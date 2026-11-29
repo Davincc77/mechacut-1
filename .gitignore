@@ -18,3 +18,4 @@ secrets/
 
 # NOTE : les exclusions d’opérations vivent dans
 # .git/info/exclude (local-only par volonté du propriétaire)
+tedb/
