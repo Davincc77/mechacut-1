@@ -1,0 +1,7 @@
+{
+ "name": "warc_payload_digest_pin",
+ "path": "/api/v1/warc/payload-digest",
+ "body": {
+  "payload_b64": "YWJj"
+ }
+}

@@ -842,6 +842,18 @@ TABLE = (
      "hmac sign verify webhook authenticity shared secret signature "
      "inter-agent trust signer vérifier signature secret partagé "
      "hmac assinar verificar assinatura segredo compartilhado"),
+    ("warc_payload_digest", "/api/v1/warc/payload-digest", "identity",
+     "digest payload aux formes CDX/WARC",
+     "warc payload digest archive cdx index record bytes drift match "
+     "verify empreinte base sha b32"),
+    ("swhid_compute", "/api/v1/swhid/compute", "identity",
+     "SWHID content/tree, manifeste git d'abord",
+     "swhid software heritage archive git blob tree object identifier "
+     "content manifest origin sha digest revision release refuses"),
+    ("euro_legacy_convert", "/api/v1/money/euro-legacy", "numbers",
+     "monnaie legacee euro-zone vers EUR, taux irrevocables",
+     "legacy monnaie conversion taux fixe irrevocable conseil cent "
+     "rounding franc lire mark guilder ecu member state"),
     ("hash_digest", "/api/v1/hash/digest", "identity",
      "md5/sha/blake2b, hex + base64",
      "hash digest sha256 md5 sha1 blake2b checksum integrity b64 hex "
@@ -1509,6 +1521,12 @@ def manifest_text(version):
         # octets (splitlines — methode des cycles precedents),
         # marge 9 avant 9 000 ; precedents de marge 5 (b110), 6
         # (b132), 12 (b127) — le lot suivant paie encore.
+        # b150 TENTATIVE d'elagage du pointeur « /api/v1/agent/proposals »
+        # — TUEE PAR SON GARDE (pin b90 : le manifest lui-meme doit le
+        # porter; un agent machine qui ne lit pas SKILL.md doit voir la
+        # porte d'entree du registre. Le budget etait suffisant sans :
+        # 8 939 octets, marge 60. La tete reste intacte, doctrine « aucune
+        # coupe de claim ». moovicut.studio reste aussi (pin b0:154).
         "/api/v1/agent/proposals; moovicut.studio",
         # b102 elagage MESURE (consigne b101 « le prochain outil
         # debranche le dense-fold ou elague une ligne de tete ») :
@@ -1950,6 +1968,23 @@ def route(query, top=5):
     vforeign = vtabled = vnord = vsoldes_out = vbename = False
     viirish = vfr = False
     vlux = vbelg = False
+    # CLASSE b150 — veto ANCRE-LEGACY (leçon b102/b109/b110 : chaque
+    # table ne joue que chez elle). euro_legacy_convert answerne les
+    # 19 monnaies PRE-euro IRREVOCABLEMENT fixes ; un requetant qui ne
+    # nomme AUCUNE monnaie legacy et juste « euros » ne demande pas
+    # une conversion historique (douleur radar b150 : « garantie a 40
+    # euros » routait l'outil — le module aurait repondu FRF? DEM? et
+    # le routeur aurait promis). RACINES + EXACTS fermes, zero LM ;
+    # les mots trop courants (« monnaie », « devise ») restent hors
+    # filet — lecon b81 des stopwords qui tuent les honnetes.
+    V_LEGACY = ("legacy", "preeuro", "irrevoc", "drachm", "gulden",
+                "escudo", "centavo", "tolar", "schilling", "xilin")
+    V_LEGACY_EXACT = {"franc", "francs", "franchi", "lire", "lires",
+                      "mark", "marks", "marcs", "guilder", "punt",
+                      "ecu", "frf", "dem", "itl", "esp", "ptg", "nlg",
+                      "ats", "fim", "grd", "iep", "bef", "cyp", "mtl",
+                      "mtk", "skk", "sit", "hrk", "eek", "lvl", "ltl"}
+    vlegacy = False
     for t in re.split(r"[^a-z0-9]+", _nw(query or "")):
         if t in ("blague", "blagues", "joke", "jokes", "piada",
                  "piadas"):
@@ -1984,6 +2019,8 @@ def route(query, top=5):
             vsoldes_out = True
         if t.startswith(V_BE):
             vbename = True
+        if t.startswith(V_LEGACY) or t in V_LEGACY_EXACT:
+            vlegacy = True
         if t == "nord":
             vnord = True
         # b107 — la rétractation était la loi française seule : toute
@@ -2040,6 +2077,9 @@ def route(query, top=5):
             continue
         if name == "shop_soldes_be" and (vsoldes_out or vtabled) \
                 and not vbename:
+            continue
+        # b150 — sans une monnaie legacy nommee, l'outil ne promet rien.
+        if name == "euro_legacy_convert" and not vlegacy:
             continue
         # CLASSE b110 — le Luxembourg a SON outil : destination des
         # refus NOMMÉS des deux sœurs (vetos b103/b105 tenus — le

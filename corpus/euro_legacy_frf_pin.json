@@ -1,0 +1,8 @@
+{
+ "name": "euro_legacy_frf_pin",
+ "path": "/api/v1/money/euro-legacy",
+ "body": {
+  "amount": "7388.68",
+  "from": "FRF"
+ }
+}

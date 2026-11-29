@@ -283,6 +283,7 @@ import cache
 import micro
 import claimsweep
 import edtfkit
+import archikit
 import chi2kit
 import juliankit
 import pep440kit
@@ -421,7 +422,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.62.0",
+    version="1.63.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -5828,6 +5829,94 @@ def api_cvss_base_score(req: CvssBaseScoreRequest):
     return err if err else body
 
 
+# -------------------------------- bundle 150_hermes: archives & legacies
+
+class WarcPayloadDigestRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    payload_b64: str
+    digest: Optional[str] = None
+
+
+def run_warc_payload_digest(args: dict):
+    try:
+        req = WarcPayloadDigestRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e), tool="warc_payload_digest")
+    try:
+        out = archikit.warc_payload_digest(req.payload_b64, req.digest)
+    except archikit.ArchError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="warc_payload_digest")
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/warc/payload-digest")
+def api_warc_payload_digest(req: WarcPayloadDigestRequest):
+    body, err = run_warc_payload_digest(req.model_dump())
+    return err if err else body
+
+
+class SwhidComputeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: str
+    content_b64: Optional[str] = None
+    entries: Optional[list] = None
+
+
+def run_swhid_compute(args: dict):
+    try:
+        req = SwhidComputeRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e), tool="swhid_compute")
+    try:
+        out = archikit.swhid_compute(req.kind, req.content_b64,
+                                     req.entries)
+    except archikit.ArchError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="swhid_compute")
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/swhid/compute")
+def api_swhid_compute(req: SwhidComputeRequest):
+    body, err = run_swhid_compute(req.model_dump())
+    return err if err else body
+
+
+class EuroLegacyConvertRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", populate_by_name=True)
+    amount: str
+    source: str = Field(alias="from")
+
+
+def run_euro_legacy_convert(args: dict):
+    # la cle du body s'appelle « from » (reservé python) — model_dump
+    # rend « source » ; le batch, lui, arrive avec « from ». Normalise.
+    args = dict(args)
+    if "from" in args:
+        args["source"] = args.pop("from")
+    try:
+        req = EuroLegacyConvertRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e), tool="euro_legacy_convert")
+    try:
+        out = archikit.euro_legacy_convert(req.amount, req.source)
+    except archikit.ArchError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="euro_legacy_convert")
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/money/euro-legacy")
+def api_euro_legacy_convert(req: EuroLegacyConvertRequest):
+    body, err = run_euro_legacy_convert(req.model_dump())
+    return err if err else body
+
+
+
 # --------------------------------------------- bundle 7.1: text tools
 
 class TextCountRequest(BaseModel):
@@ -8595,6 +8684,9 @@ TOOL_RUN = {
            "date_edtf_interval": run_date_edtf_interval,
            "date_interval_within": run_date_interval_within,
            "marc008_date_range": run_marc008_date_range,
+           "warc_payload_digest": run_warc_payload_digest,
+           "swhid_compute": run_swhid_compute,
+           "euro_legacy_convert": run_euro_legacy_convert,
            "stats_chi2": run_stats_chi2,
            "benford_digit_test": run_benford_digit_test,
            "date_julian_gregorian": run_date_julian_gregorian,
@@ -11143,6 +11235,54 @@ MCP_TOOLS = [
     },
 
 
+        {"name": "warc_payload_digest",
+         "description": "Le digest d'un payload d'archive aux deux formes "
+                        "que les index exigent : sha1 en base32 sans "
+                        "padding (32 caracteres, forme CDX) et en forme "
+                        "« sha1:BASE32 » (en-tete WARC). Si un digest est "
+                        "fourni (base32 ou hex, toute casse), verdict "
+                        "match ou drift — jamais un silence. "
+                        "payload_b64 (strict base64) ; digest optionnel.",
+         "inputSchema": {"type": "object", "properties": {
+             "payload_b64": {"type": "string"},
+             "digest": {"type": "string", "description":
+                        "sha1:BASE32, BASE32 (32) ou hex (40)"}},
+             "required": ["payload_b64"]}},
+        {"name": "swhid_compute",
+         "description": "L'identifiant d'archive logiciel (SWHID) d'un "
+                        "fichier ou d'un arbre : le manifeste git d'abord "
+                        "(« blob <len>\\0 » + octets ; arbre = entrees "
+                        "triees par nom, modes du set ferme, repertoire "
+                        "compare avec un « / »), sha1 ensuite. Rend "
+                        "swh:1:cnt:/dir: avec le sha1 de l'objet ET celui "
+                        "des octets bruts, en disant s'ils different — "
+                        "hasher le fichier brut n'est pas l'ID d'archive. "
+                        "kind=content (content_b64) ou tree (entries "
+                        "[{mode,name,id-hex}]) ; revision et release "
+                        "refuses par leur nom (il faut le graphe).",
+         "inputSchema": {"type": "object", "properties": {
+             "kind": {"type": "string", "enum": ["content", "tree"]},
+             "content_b64": {"type": "string"},
+             "entries": {"type": "array", "items": {"type": "object",
+                 "properties": {"mode": {"type": "string"},
+                                "name": {"type": "string"},
+                                "id": {"type": "string"}}}}},
+             "required": ["kind"]}},
+        {"name": "euro_legacy_convert",
+         "description": "Convertit une monnaie pre-euro de la zone euro "
+                        "vers l'euro au taux IRREVOCABLE fixe par le "
+                        "Conseil de l'UE (table fermee de 19 monnaies, "
+                        "date d'effet rendue), quotient exact et arrondi "
+                        "2 decimales reglementaire (art.5 du reglement "
+                        "1103/97). Hors zone euro : refuse par son nom, "
+                        "jamais invente. amount en chaine ; from = code "
+                        "legacy (FRF, DEM, ITL, HRK...).",
+         "inputSchema": {"type": "object", "properties": {
+             "amount": {"type": "string",
+                        "description": "nombre decimal en chaine"},
+             "from": {"type": "string", "description":
+                      "code de monnaie pre-euro (19 dans la table)"}},
+             "required": ["amount", "from"]}},
     {
         "name": "text_mojibake",
         "description": (

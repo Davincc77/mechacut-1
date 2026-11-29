@@ -2861,6 +2861,16 @@
   },
   {
    "body": {
+    "amount": "7388.68",
+    "from": "FRF"
+   },
+   "name": "euro_legacy_frf_pin",
+   "path": "/api/v1/money/euro-legacy",
+   "sha256": "412dda7fa6519c1c37ca556b9a2d384569196bdf05326b7fd2fb93b63c865b25",
+   "status": 200
+  },
+  {
+   "body": {
     "expected": {
      "lines": [
       1,
@@ -7153,6 +7163,16 @@
   },
   {
    "body": {
+    "content_b64": "aGVsbG8gd29ybGQK",
+    "kind": "content"
+   },
+   "name": "swhid_blob_pin",
+   "path": "/api/v1/swhid/compute",
+   "sha256": "ce84200ec26f5b09984669948679f88aea0a2f3b63ffdcee6fe9186d69bfbf37",
+   "status": 200
+  },
+  {
+   "body": {
     "factor": "1/2",
     "items": [
      {
@@ -7459,6 +7479,15 @@
    "name": "validate_url_idn",
    "path": "/api/v1/validate/url",
    "sha256": "b6dc6acdd69e6c1b76692afba39d5e8741fc1274b39c339f00d828167f56bec7",
+   "status": 200
+  },
+  {
+   "body": {
+    "payload_b64": "YWJj"
+   },
+   "name": "warc_payload_digest_pin",
+   "path": "/api/v1/warc/payload-digest",
+   "sha256": "2c61048b90e826589e2ce392fa1c8404b7cd8078415b00b226a6e1db7f815a96",
    "status": 200
   },
   {

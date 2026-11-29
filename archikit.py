@@ -1,0 +1,156 @@
+"""archikit — bundle 150 (registre Grok, lot archives & monnaies legacees).
+
+  warc_payload_digest  forme CDX/WARC du digest : base32(sha1(payload))
+                       et « sha1:… », plus le verdict match/drift contre
+                       un digest fourni. La douleur de Capsule : la porte
+                       ne savait RENDRE aucun de ces formats.
+  swhid_compute        SWHID v1.2 : le manifeste git d'abord
+                       (« blob <len>\\0 », tree modes+names+NUL, regle
+                       « / » pour les repertoires), sha1 ensuite. Hasher
+                       les octets bruts egale l'ID 0/23 — dit, montre.
+  euro_legacy_convert  table FERMEE des taux de conversion irrevocables
+                       (Conseil UE) + regle d'arrondi 1103/97 art.5.
+                       Hors table : refuse par son nom (PLN n'a jamais
+                       ete fixe). La date d'effet voyage dans la reponse.
+
+Oracles des tests : hashlib/base64/Decimal directs, valeurs publiees
+(git-book, swhid.org/v1.2, EUR-Lex) — jamais recopies de ce module.
+"""
+import base64
+import hashlib
+import re
+from decimal import Decimal, ROUND_HALF_UP, InvalidOperation
+
+_MODES = {"100644": "file", "100755": "executable", "120000": "symlink",
+          "40000": "directory", "160000": "gitlink"}
+_B32 = re.compile(r"^[A-Z2-7]{32}$")  # 20 octets sha1 = 32 chars
+_HEX = re.compile(r"^[0-9a-fA-F]{40}$")
+
+
+class ArchError(Exception):
+    def __init__(self, msg, field):
+        super().__init__(msg)
+        self.msg, self.field = msg, field
+
+
+def _b64_or_die(s, field):
+    try:
+        return base64.b64decode(s or "", validate=True)
+    except Exception:
+        raise ArchError("the field must be strict base64 (A-Z a-z 0-9 + / "
+                        "=): %r" % (str(s)[:24],), field)
+
+
+def warc_payload_digest(payload_b64, digest=None):
+    payload = _b64_or_die(payload_b64, "payload_b64")
+    sha1 = hashlib.sha1(payload).digest()
+    b32 = base64.b32encode(sha1).decode().rstrip("=")
+    out = {"sha1_hex": sha1.hex(),
+           "base32": b32,
+           "warc_form": "sha1:" + b32,
+           "bytes": len(payload),
+           "verdict": None}
+    if digest:
+        d = str(digest).strip()
+        if d.lower().startswith("sha1:"):
+            d = d[5:]
+        if _B32.match(d.upper()):
+            given = d.upper()
+        elif _HEX.match(d):
+            given = base64.b32encode(
+                bytes.fromhex(d.lower())).decode().rstrip("=")
+        else:
+            raise ArchError(
+                "the supplied digest is neither a 26-char base32 nor a "
+                "40-hex sha1 (CDX/WARC forms only): %r" % d[:48], "digest")
+        out["verdict"] = "match" if given == b32 else "drift"
+        out["digest_given"] = given
+    return out
+
+
+def swhid_compute(kind, content_b64=None, entries=None):
+    if kind == "content":
+        blob = _b64_or_die(content_b64, "content_b64")
+        blob_sha = hashlib.sha1(b"blob %d\0" % len(blob) + blob).hexdigest()
+        raw_sha = hashlib.sha1(blob).hexdigest()
+        return {"swhid": "swh:1:cnt:" + blob_sha, "object": "blob",
+                "blob_sha1": blob_sha, "raw_sha1": raw_sha,
+                "raw_equals_blob": blob_sha == raw_sha,
+                "bytes": len(blob)}
+    if kind == "tree":
+        if entries is None:
+            raise ArchError("kind tree needs entries (mode, name, id): "
+                            "an absent list is not an empty tree — the "
+                            "empty tree is entries:[]", "entries")
+        rows = []
+        for i, e in enumerate(entries):
+            mode, name, eid = str(e.get("mode", "")), e.get("name"), \
+                str(e.get("id", ""))
+            if mode not in _MODES:
+                raise ArchError(
+                    "tree mode %r is not in the git closed set (100644, "
+                    "100755, 120000, 40000, 160000)" % mode,
+                    "entries[%d].mode" % i)
+            if not name or "/" in str(name) or str(name) in (".", ".."):
+                raise ArchError("tree entry name must be a single path "
+                                "segment: %r" % str(name)[:40],
+                                "entries[%d].name" % i)
+            if not _HEX.match(eid):
+                raise ArchError("tree entry id must be 40 hex digits (the "
+                                "object's sha1): %r" % eid[:48],
+                                "entries[%d].id" % i)
+            key = str(name) + ("/" if mode == "40000" else "")
+            rows.append((key.encode(), mode, str(name), eid))
+        body = b""
+        for _, mode, name, eid in sorted(rows, key=lambda r: r[0]):
+            body += (mode.encode() + b" " + name.encode("utf-8") + b"\0"
+                     + bytes.fromhex(eid))
+        tree_sha = hashlib.sha1(b"tree %d\0" % len(body) + body).hexdigest()
+        return {"swhid": "swh:1:dir:" + tree_sha, "object": "tree",
+                "tree_sha1": tree_sha, "entries": len(rows),
+                "rule": "entries sorted by name; directories compared "
+                        "as name+'/'; git header 'tree <len>\\0'"}
+    raise ArchError(
+        "kind %r is out of the closed scope: content and tree only — "
+        "revision and release need the snapshot graph (swhid v1.2 §"
+        "Object types), and that is a different contract" % kind, "kind")
+
+
+# Taux IRREVOCABLES, reglement du Conseil (JO) — un taux par monnaie,
+# fige a la date d'effet. Hors liste = jamais fixe = refus nomme.
+EUR_LEGACY = {
+    "ATS": ("13.7603", "1999-01-01"), "BEF": ("40.3399", "1999-01-01"),
+    "DEM": ("1.95583", "1999-01-01"), "ESP": ("166.386", "1999-01-01"),
+    "FIM": ("5.94573", "1999-01-01"), "FRF": ("6.55957", "1999-01-01"),
+    "GRD": ("340.75", "1999-01-01"), "IEP": ("0.787564", "1999-01-01"),
+    "ITL": ("1936.27", "1999-01-01"), "NLG": ("2.20371", "1999-01-01"),
+    "PTE": ("200.482", "1999-01-01"), "CYP": ("0.5852", "2008-01-01"),
+    "MTY": ("0.4293", "2008-01-01"), "SIT": ("239.64", "2007-01-01"),
+    "SKK": ("30.126", "2009-01-01"), "EEK": ("15.6466", "2011-01-01"),
+    "LVL": ("0.702804", "2014-01-01"), "LTL": ("3.4528", "2015-01-01"),
+    "HRK": ("7.53450", "2023-01-01"),
+}
+
+
+def euro_legacy_convert(amount, frm):
+    code = str(frm or "").strip().upper()
+    if code not in EUR_LEGACY:
+        raise ArchError(
+            "%r is not in the CLOSED table of irrevocably fixed EU "
+            "conversion rates (the 19 legacy currencies; currencies "
+            "outside the euro area were never fixed and are not "
+            "invented here)" % (code or frm,), "from")
+    rate, eff = EUR_LEGACY[code]
+    try:
+        amt = Decimal(str(amount).replace(",", "."))
+    except InvalidOperation:
+        raise ArchError("amount must be a plain decimal number as a "
+                        "string, e.g. \"7388.68\"", "amount")
+    exact = amt / Decimal(rate)
+    rounded = exact.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return {"eur_exact": str(exact),
+            "eur_rounded": str(rounded),
+            "rate": rate,
+            "effective": eff,
+            "rounding": "half-up 2dp (Reg 1103/97 art.5)",
+            "currency": code}

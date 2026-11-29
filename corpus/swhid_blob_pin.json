@@ -1,0 +1,8 @@
+{
+ "name": "swhid_blob_pin",
+ "path": "/api/v1/swhid/compute",
+ "body": {
+  "kind": "content",
+  "content_b64": "aGVsbG8gd29ybGQK"
+ }
+}
