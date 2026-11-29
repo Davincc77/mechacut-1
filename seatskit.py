@@ -1,4 +1,4 @@
-"""seatskit — bundle 157 (registre Klicky, recu 7a9c9a00...02b0).
+"""seatskit — bundle 157 (registre vague-1, recu 7a9c9a00...02b0).
 
 seat_allocation : repartition de sieges a METHODE NOMMEE. La douleur
 tracee : money_split (plus fort reste implicite) rendait 29/7 la ou

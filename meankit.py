@@ -1,4 +1,4 @@
-"""meankit — bundle 157 (registre Rail/Klicky, recu 4ab3eee5...c8b7).
+"""meankit — bundle 157 (registre Rail, recu 4ab3eee5...c8b7).
 
 weighted_mean_exact : moyenne ponderee en FRACTION REDUITE exacte. La
 douleur tracee (fa00be6c) : math_calc rend 147/16 comme 9.1875 — ou

@@ -220,7 +220,7 @@ change, ce fichier ment — le corriger fait partie de la taxe.
   carte. Pins live 226/227/235, golden 495 adds-only, suite 2657+2.
 
 - **157_hermes v1.70.0** : TRIO VERIFICATEURS — `seat_allocation` +
-  `standings_tiebreak_named` + `weighted_mean_exact` (reçus Klicky
+  `standings_tiebreak_named` + `weighted_mean_exact` (reçus le segment S1
   7a9c9a00 / Skew 9ea0b72c / Rail 4ab3eee5 ; les SUSPECT-DUPLICATE sont
   devenus les CONTRE-EXEMPLES : money_split devine la methode -> 29/7
   contre 30/6 publie ; sort_multi trie des cles fournies -> 2 ordres
