@@ -848,7 +848,7 @@ TABLE = (
 "ecarts fraction exacte dst lido nomme date seule legitime"),
     ("fx_cross_named_direction", "/api/v1/fx/cross", "numbers",
      "taux croise derive de jambes nommees, fraction exacte",
-     "cross change pair base quote derive graphe chemin fraction exacte iso mineure arrondi mode jambes nommees"),
+     "cross crossed legs taux croise changer pair base quote derive graphe chemin fraction exacte iso mineure arrondi mode jambes nommees"),
     ("display_eei_eu", "/api/v1/display/eei", "checks",
      "EEI et classe d'un ecran, equation officielle debrouillee",
      "display ecran eprel telemoniteur enseigne luminance tanh classe label fiche puissance surface allowance derive"),
