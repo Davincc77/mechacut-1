@@ -288,6 +288,7 @@ import archikit
 import energykit
 import eekit
 import fxkit
+import serieskit
 import chi2kit
 import juliankit
 import pep440kit
@@ -426,7 +427,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.67.0",
+    version="1.68.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -6019,6 +6020,34 @@ def api_fx_cross(req: FxCrossRequest):
     return err if err else body
 
 
+# -------------------------------- bundle 155_hermes: ordre de serie
+
+class SeriesDateOrderRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    timestamps: list
+    step: Any
+
+
+def run_series_date_order(args: dict):
+    try:
+        req = SeriesDateOrderRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e), tool="series_date_order")
+    try:
+        out = serieskit.series_order(req.timestamps, req.step)
+    except serieskit.SeriesError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="series_date_order")
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/series/date-order")
+def api_series_date_order(req: SeriesDateOrderRequest):
+    body, err = run_series_date_order(req.model_dump())
+    return err if err else body
+
+
 # --------------------------------------------- bundle 7.1: text tools
 
 class TextCountRequest(BaseModel):
@@ -8825,6 +8854,7 @@ TOOL_RUN = {
            "energy_class_eu": run_energy_class_eu,
            "display_eei_eu": run_display_eei_eu,
            "fx_cross_named_direction": run_fx_cross_named_direction,
+           "series_date_order": run_series_date_order,
            "stats_chi2": run_stats_chi2,
            "benford_digit_test": run_benford_digit_test,
            "date_julian_gregorian": run_date_julian_gregorian,
@@ -11497,6 +11527,23 @@ MCP_TOOLS = [
              "mode": {"type": "string", "enum": ["half-up", "half-even",
                         "floor", "ceil"]}},
              "required": ["legs", "want", "places"]}},
+        {"name": "series_date_order",
+         "description": "Une liste de timestamps epoch et un PAS DECLARE "
+                        "renvoyees jugees en entiers : croissance "
+                        "stricte, doublons avec leurs index, retours "
+                        "dans le temps, et les ecarts HORS PAS avec leur "
+                        "ratio en FRACTION EXACTE — les 82 800 et 93 600 "
+                        "s des series lido (minuit Europe/Berlin + DST) "
+                        "deviennent 23/24 et 13/12 du pas de 86 400, ce "
+                        "que sort_multi et list_dedupe ne savaient pas "
+                        "nommer. Rien n'est corrige en silence : la porte "
+                        "nomme, l'analyste decide. Une date seule est un "
+                        "resultat legitime, pas une erreur.",
+         "inputSchema": {"type": "object", "properties": {
+             "timestamps": {"type": "array", "items": {"type": "string"}},
+             "step": {"type": ["integer", "string"], "description":
+                      "le pas en secondes, entier positif nomme"}},
+             "required": ["timestamps", "step"]}},
     {
         "name": "text_mojibake",
         "description": (

@@ -177,3 +177,26 @@ change, ce fichier ment — le corriger fait partie de la taxe.
   impose UN outil ce cycle : le suivant est structurel, pas prose. Pins
   224/225/233 live-mesures (plus de calcul mental des comptes), golden
   492 adds-only, suite 2633+2.
+
+- **155_hermes v1.68.0** : LOT STRUCTUREL + SERIE.
+  1) **Voie B executee (go Vince 29-11)** : le corps PLIE du manifest ne
+  porte plus les 13 titres [pack] — 235 lignes / 8 941 octets (marge 59,
+  contre 11 hier). Le groupement reste dit par /route (champ pack,
+  verifie live sur euro et serie), les pages SKILL et le pointeur nomme
+  de la tete (decision b114 honorce : le pointeur reste, ce sont les
+  lignes-titres qui tombent). « plain line=free » REVIENT en tete — la
+  coupe 154 contrevenait a la doctrine b128 (« l'absence a son
+  operateur ») : dans le fold, rien ne disait desormais plus « ligne
+  sans label = free ». Paye par les titres, pas par la prose. Le pin
+  b114 est re-ancre sur l'ABSENCE verrouillee (== 0) ; rollback = une
+  fonction de rendu. Mesure attente : le banc des petits modeles (bras
+  choix-d-outil-depuis-le-fold) jugera la decision — consigne posee a la
+  soeur.
+  2) **series_date_order** (Research Scout, recu 8b9268ee...00d8) :
+  timestamps epoch + pas declare -> croissance stricte, doublons indexes,
+  retours dans le temps, ecarts hors pas en FRACTION EXACTE (82 800 /
+  93 600 sur 86 400 = 23/24 et 13/12 — le trou DST Berlin des series
+  lido, nomme jamais corrige). Une date seule = resultat legitime ;
+  millisecondes et non-entiers refuses par leur champ. Arithmetique
+  entiere (Fraction), aucun flottant.
+  Pins live 225/226/234, golden 493 adds-only, suite 2642+2.

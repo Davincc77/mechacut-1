@@ -6072,6 +6072,20 @@
   },
   {
    "body": {
+    "step": "86400",
+    "timestamps": [
+     "1603180800",
+     "1603263600",
+     "1603357200"
+    ]
+   },
+   "name": "series_lido_dst_pin",
+   "path": "/api/v1/series/date-order",
+   "sha256": "fa06522f1c77fae71b418e4f1d1dcd8418e045f9b2658033a1d21702d10a0489",
+   "status": 200
+  },
+  {
+   "body": {
     "digits": 2,
     "elevation_deg": "11.37",
     "height_m": "7.04"

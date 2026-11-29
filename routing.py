@@ -842,6 +842,10 @@ TABLE = (
      "hmac sign verify webhook authenticity shared secret signature "
      "inter-agent trust signer vérifier signature secret partagé "
      "hmac assinar verificar assinatura segredo compartilhado"),
+    ("series_date_order", "/api/v1/series/date-order", "dates",
+     "timestamps + pas declare : doublons, retours, trous nommes",
+     "serie heures epoch pas entier croissance doublons retours temps "
+"ecarts fraction exacte dst lido nomme date seule legitime"),
     ("fx_cross_named_direction", "/api/v1/fx/cross", "numbers",
      "taux croise derive de jambes nommees, fraction exacte",
      "cross change pair base quote derive graphe chemin fraction exacte iso mineure arrondi mode jambes nommees"),
@@ -1489,6 +1493,13 @@ def manifest_text(version):
           # DEJA ailleurs » dedoublonne). Mesure : -212 octets rendus,
           # +26 au pointeur, marge 10 -> ~160.
           + "packs: /SKILL-<pack>.md; "
+          "plain line=free;"
+          # b155 REMESURE : « plain line=free » REVIENT en tete. La coupe
+          # b154 avait tort contre la doctrine b128 (« l'absence a son
+          # operateur ») : dans le corps plie, le non-label des lignes
+          # libres n'etait DIT nulle part — le listing long n'existe pas
+          # pour l'agent qui ne lit qu'une ligne. Paye par les 13 titres
+          # [pack] retires (reco 1, go Vince 29-11), pas par la prose.
           # b154 elagage MESURE (+fx_cross, 41 octets a payer ; marge etait 26) :
           # « plain line=free » COUPE — la convention se lit dans les lignes
           # PRICING du listing long (« free : %d endpoints, forever ») et
@@ -1587,7 +1598,17 @@ def manifest_text(version):
         for pack in PACKS:
             if pack not in by_pack:
                 continue
-            ls.append("[%s]" % pack)  # b114: le chemin vit dans le
+            # b155 STRUCTUREL GO Vince 29-11 (« voie B ») : dans le corps
+            # PLIE, les 13 titres [pack] TOMBENT — ~110 octets rendus,
+            # 3-4 cycles de respiration sans toucher au plafond 9 000 ni
+            # aux pointeurs epingles. Rien n'est perdu que la porte ne
+            # redise : le champ « pack » vit dans CHAQUE reponse /route,
+            # les familles vivent dans /SKILL-<pack>.md (pointeur nomme
+            # en tete, decision b114 honorce — le pointeur reste), et le
+            # listing long garde ses titres (with_purpose intact).
+            # Rollback = ce bloc, une fonction.
+            if with_purpose:
+                ls.append("[%s]" % pack)  # b114: le chemin vit dans le
             # template de tete « packs: /SKILL-<pack>.md » — 212 octets
             # rendus au budget, claim constant.
             for name, path, purpose in by_pack[pack]:

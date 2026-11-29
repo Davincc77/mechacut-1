@@ -1,0 +1,8 @@
+{
+ "name": "series_lido_dst_pin",
+ "path": "/api/v1/series/date-order",
+ "body": {
+  "timestamps": ["1603180800", "1603263600", "1603357200"],
+  "step": "86400"
+ }
+}
