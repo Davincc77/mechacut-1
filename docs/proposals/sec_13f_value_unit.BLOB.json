@@ -1,0 +1,43 @@
+{
+ "name": "sec_13f_value_unit",
+ "received_sha256": "f8ad9a71",
+ "segment": "SEC 13F filings (vague 1, X8 — 26 depots 13F-HR, ~142 payloads / 4 reels)",
+ "purpose": "Regle datee fermee du Form 13F : valeur declaree en MILLIERS de dollars avant le 2023-01-03, en DOLLARS entiers depuis (amendements SEC, Modernization of Form 13F). Pour une date de reporting donnee, la porte rend l'unite OBLIGATOIRE nommee + la regle citee ; pour un depot qui declare son echelle, elle dit match/drift ; le ratio x1000 entre un total et ses composantes est NOMME (le depot a echelle mixte mesure), et « 1 en trop » sur le total releve.",
+ "pains_measures": [
+  "7 depots encore en milliers APRES le passage au dollar du 2023-01-03 (la date ne vient jamais seule)",
+  "1 depot 2026 a echelle mixte : total en dollars, lignes en milliers (ratio x1000)",
+  "1 total avec « 1 » en trop vs somme des lignes (arrondi somme)",
+  "60 declarations lisible... (see X8)"
+ ],
+ "contract_proposed": {
+  "input": {
+   "period_or_date": "YYYY-MM-DD",
+   "declared_scale": "optional: thousands|dollars"
+  },
+  "output": {
+   "required_unit": "thousands of USD | whole USD",
+   "rule": "SEC Form 13F amendments, effective 2023-01-03",
+   "table_vintage": "nommee"
+  },
+  "refusals": [
+   "date hors regle nommee",
+   "scale declare incoherent -> drift nomme"
+  ]
+ },
+ "golds_hand_traced": [
+  {
+   "date": "2022-12-30",
+   "unit": "thousands of USD"
+  },
+  {
+   "date": "2023-01-03",
+   "unit": "whole USD"
+  },
+  {
+   "mixed": "total 5,000,000,000 vs lignes 5,000 x1000 => drift_scale nomme"
+  }
+ ],
+ "distinction_vs_registre": "table_scale (ratio d'echelle general) ne connait PAS la date statutaire ; money_* ne juge pas l'unite reglementaire. MAIS : la table est une regle a DEUX dates — le cout porteur (ligne de manifest, carte, tests) est  reel pour une table de 2 rangees.",
+ "maison_opinion": "FUSION ou REFUS recommandes : le besoin tient dans une constante documentee + un controle d'echelle deja rendu par rounded_figure/percent et table_scale. Construit seulement si un dossier 13F reel le demande ; sinon refuse au motif « deux rangees ne justifient pas une porte » — coherent avec la doctrine anti-duplicatas du 28-11 (proposed=0 a l'entree).",
+ "status": "REDELIVRE, EN ATTENTE DE TRI OWNER"
+}
