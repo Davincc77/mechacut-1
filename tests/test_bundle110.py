@@ -467,7 +467,7 @@ def test_onze_pins_soldeslu_adds_only():
     # b149 relève à 482 : +4 id_checkdigit sepa_ci (valid MT worked
     # example, generate, illustrative-fail AT97, autodetect ES23),
     # adds-only zéro suppression
-    assert len(g) == 504  # +agent_failchan 3 pins b158 ; previous 498 (b153/b152 display+energy)
+    assert len(g) == 508  # +agent_failchan 3 pins b158 ; previous 498 (b153/b152 display+energy)
     assert g["shop_soldesbe_luxembourg_refuse"].startswith("400:")
 
 
