@@ -277,3 +277,21 @@ change, ce fichier ment — le corriger fait partie de la taxe.
   rendue avec la citation, declared_step_mismatch nomme, rule sans date
   = refuse. Zero ligne de manifest, zero octet de tete, 6 tests or
   (dont non-regression : sans rule, le 160 rend comme avant).
+
+- **162_hermes v1.75.0** : COMPTEUR AGENTS (demande directe Vince
+  30-11, apres la question des visites — « ce sont les visites
+  humaines, on n'a pas les visites agents »). GET /traffic.json :
+  hits par jour UTC en CLASSE declaree (curl/python/node/go/java/
+  browser/verifier/cli/no-ua/other) x SURFACE (site/manifest/route/
+  mcp/api/pay/autre). Anonymite structurelle, plus stricte encore
+  que moovicut : AUCUN identifiant n'existe — pas de sel necessaire,
+  rien a saler ; l'IP n'est jamais lue par le compteur (le hook lit
+  UA+path seulement), l'UA brut n'est jamais serialise ; les cles de
+  sortie sont un vocabulaire ferme (test t1/t2 structurel). 429/404
+  comptent (une visite ratee est une visite ; hook en tete de
+  rate_limit, ancre t4). Limites dites : classe = UA DECLARÉE — le
+  mensonge d'UA atterrit dans le mauvais panier, c'est le prix du
+  sans-fingerprint, refuse comme option. Volume /data + TRAFFIC_FILE
+  pour survivre aux redeploys ; sans volume, stored:false annonce la
+  remise a zero. Zero ligne TABLE, zero octet manifest (marge 3
+  preseree ; SKILL-MINI serre de 45 octets pour sa ligne, marge 46).

@@ -295,6 +295,7 @@ import seatskit
 import standingskit
 import ttutckit
 import roundkit
+import traffickit
 import chi2kit
 import juliankit
 import pep440kit
@@ -435,7 +436,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.74.0",
+    version="1.75.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -547,6 +548,11 @@ async def rate_limit(request: Request, call_next):
     ip = request.client.host if request.client else "local"
     now = time.time()
     path = request.url.path
+    # bundle 162_hermes: la visite est comptee AVANT le verdict (un 429
+    # est une visite; l'UA ne quitte jamais la memoire, seule la CLASSE
+    # est conservee — voir traffickit).
+    traffickit.COUNTER.record(request.headers.get("user-agent", ""),
+                              path)
     cl = request.headers.get("content-length", "")
     size = int(cl) if cl.isdigit() else None
 
@@ -693,6 +699,7 @@ async def browser_door(request: Request, call_next):
         return await call_next(request)
 
     FREE_PAGES = ("/route", "/route/resolve", "/agent/manifest",
+                  "/traffic.json",
                   "/mcp", "/openapi.json", "/recipes", "/proposals",
                   "/PAYOUTS", "/SKILL-KIT.md", "/SKILL-MINI.md",
                   "/SKILL-NETWORK.md")
@@ -16137,6 +16144,11 @@ def api_agent_listing():
         body + "\n\nsha256(listing): %s\n" % sha,
         headers={"X-Listing-SHA": sha})
 
+
+
+@app.get("/traffic.json")
+def traffic_json():
+    return traffickit.COUNTER.snapshot()
 
 @app.get("/usage.json")
 def api_usage():
