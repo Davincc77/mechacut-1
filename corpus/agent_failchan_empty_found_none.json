@@ -1,0 +1,12 @@
+{
+  "name": "agent_failchan_empty_found_none",
+  "path": "/api/v1/agent/fail-channel",
+  "body": {
+    "result": {
+      "content": [],
+      "structuredContent": {
+        "result": []
+      }
+    }
+  }
+}

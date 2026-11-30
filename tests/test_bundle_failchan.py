@@ -103,6 +103,51 @@ def test_empty_result():
     s, b = _c({"content": []})
     assert s == 200
     assert b["channel"] == "empty_result"
+    # content[] seul, SANS structuredContent = aucune trace de recherche
+    assert b["empty_kind"] == "failed_to_look"
+    assert b["lure"] is True
+
+
+def test_empty_result_found_none_sc_empty_list():
+    # structuredContent present, vide = la requete A COURU, 0 resultats.
+    # openai-agents-python #1035 : [] n'est PAS une erreur, c'est un vide
+    # legitime (modele doit l'accepter comme « il n'y a rien »).
+    s, b = _c({"content": [], "structuredContent": {"result": []}})
+    assert s == 200
+    assert b["channel"] == "empty_result"
+    assert b["empty_kind"] == "found_none"
+    assert b["lure"] is False
+    assert b["lure_note"] is None
+
+
+def test_empty_result_found_none_empty_dict():
+    # {} nu : la requete a rendu un objet vide, pas une absence
+    s, b = _c({"content": [], "structuredContent": {}})
+    assert s == 200
+    assert b["empty_kind"] == "found_none"
+    assert b["lure"] is False
+
+
+def test_empty_result_failed_to_look_sc_absent():
+    # dev.to rulestack : « empty success poisons the run ». content[] vide
+    # + AUCUN structuredContent = on ne sait PAS si la requete a couru.
+    # lure:true — le modele ne doit PAS inventer l'etape suivante.
+    s, b = _c({"content": [{"type": "text", "text": ""}]})
+    assert s == 200
+    assert b["channel"] == "empty_result"
+    assert b["empty_kind"] == "failed_to_look"
+    assert b["lure"] is True
+
+
+def test_empty_result_found_none_nonempty_sc_not_possible():
+    # frontier juree : on n'entre dans empty_result QUE si le texte est
+    # blanc. Un structuredContent portant des donnees NON vides mais un
+    # texte nul reste un failchan (le corps textuel est l'unite jugee) —
+    # mais la regle _is_empty_structured ne le compte pas found_none.
+    s, b = _c({"content": [], "structuredContent": {"result": [1, 2]}})
+    assert s == 200
+    assert b["channel"] == "empty_result"
+    assert b["empty_kind"] == "failed_to_look"
 
 
 def test_malformed_string():

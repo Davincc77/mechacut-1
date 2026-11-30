@@ -264,6 +264,31 @@
   {
    "body": {
     "result": {
+     "content": []
+    }
+   },
+   "name": "agent_failchan_empty_failed_to_look",
+   "path": "/api/v1/agent/fail-channel",
+   "sha256": "0f5fcac30efa18f72051b13bdd8f43cb70b75ae1040bf036be1c81ed45d65a98",
+   "status": 200
+  },
+  {
+   "body": {
+    "result": {
+     "content": [],
+     "structuredContent": {
+      "result": []
+     }
+    }
+   },
+   "name": "agent_failchan_empty_found_none",
+   "path": "/api/v1/agent/fail-channel",
+   "sha256": "f8e6c5f178f2d34d5fbf692532de9158d1d8f3b49c3450afa42cd06dc3969dd8",
+   "status": 200
+  },
+  {
+   "body": {
+    "result": {
      "error": {
       "code": -32602,
       "message": "Unknown tool: invalid_tool_name"

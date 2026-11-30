@@ -114,6 +114,27 @@ def _looks_like_error(text):
     return bool(_MARKER_RE.search(text))
 
 
+def _is_empty_structured(sc):
+    """structuredContent present ET vide = la requete a COURU et a rendu
+    un vrai vide (found_none). Absent/None = aucune trace (failed_to_look).
+    Un structuredContent NON vide ici ne se produit pas au point d'appel
+    (on n'entre que quand le texte est blanc) — mais on reste sûr : seule
+    une collection vide ou une string vide compte comme found_none."""
+    if sc is None:
+        return False
+    if isinstance(sc, dict):
+        # {} nu, ou une unique clé portant une collection vide
+        if not sc:
+            return True
+        if len(sc) == 1:
+            only = next(iter(sc.values()))
+            return isinstance(only, (list, dict)) and len(only) == 0
+        return False
+    if isinstance(sc, (list, tuple, str)):
+        return len(sc) == 0
+    return False
+
+
 def agent_fail_channel(result):
     if not isinstance(result, dict):
         raise FailChanError(
@@ -154,15 +175,29 @@ def agent_fail_channel(result):
             "lure": False,
         }
 
-    # 3. empty result
+    # 3. empty result — mais le VIDE a deux visages (spec 2026-07-28 +
+    # openai-agents-python #1035 : un content[] vide est soit « j'ai
+    # cherche et il n'y a RIEN » (structuredContent vide present = la
+    # requete a COURU), soit « je n'ai PAS cherche » (aucune trace =
+    # abandon silencieux). Le modele ne peut pas les distinguer seul ;
+    # la distinction est un NOM, jamais un devin.
     texts = [_text_of(b) for b in content]
     joined = "\n".join(t for t in texts if t.strip())
     if not joined.strip():
+        sc = result.get("structuredContent") if isinstance(result, dict) \
+            else None
+        empty_kind = "found_none" if _is_empty_structured(sc) else \
+            "failed_to_look"
         return {
             "channel": "empty_result",
+            "empty_kind": empty_kind,
             "detail": "content[] with no readable text",
             "model_can_fix": False,
-            "lure": False,
+            "lure": empty_kind == "failed_to_look",
+            "lure_note": (None if empty_kind == "found_none" else
+                          "no structuredContent and no readable text — "
+                          "no evidence the query ran; do not invent the "
+                          "next step from a void"),
         }
 
     # 4. classify by isError + error-detection

@@ -1,0 +1,9 @@
+{
+  "name": "agent_failchan_empty_failed_to_look",
+  "path": "/api/v1/agent/fail-channel",
+  "body": {
+    "result": {
+      "content": []
+    }
+  }
+}

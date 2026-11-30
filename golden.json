@@ -11,6 +11,8 @@
   "agent_costdiff_removed_pct_pin": "200:d4c6ea1b4bf539727b443cbd49ef69e5ca77511ce192272370d17f08dc7ffbfd",
   "agent_costdiff_three_pin": "200:5f9ab390cb8e4a318d5a30f79e6ff90568a2b3ba21737dc29392f694e9ad2cf5",
   "agent_costdiff_window_transition_pin": "200:2901ac12ba67872341869d6cebf3ca1bcba37c607433c99d27afadea74d3e6a6",
+  "agent_failchan_empty_failed_to_look": "200:0f5fcac30efa18f72051b13bdd8f43cb70b75ae1040bf036be1c81ed45d65a98",
+  "agent_failchan_empty_found_none": "200:f8e6c5f178f2d34d5fbf692532de9158d1d8f3b49c3450afa42cd06dc3969dd8",
   "agent_failchan_jsonrpc_error": "200:edb60c3a01fca130c7a57351cfcbcb6704a929689a0eba92ac2f3656077c6b03",
   "agent_failchan_silent_failure": "200:b4342fac50f71a94f92239d48c03d9ded5be770f2463905f43b67fdc6a035860",
   "agent_failchan_tool_error": "200:c21fcb39202b131ebba42f2f89b4f981df76c21e1110a6e146ede067455109c8",
