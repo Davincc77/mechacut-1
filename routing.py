@@ -850,6 +850,10 @@ TABLE = (
      "hmac sign verify webhook authenticity shared secret signature "
      "inter-agent trust signer vérifier signature secret partagé "
      "hmac assinar verificar assinatura segredo compartilhado"),
+    ("rounded_figure_consistency", "/api/v1/num/rounded-consistency",
+     "numbers",
+     "assertion chiffree contre intervalles d'arrondi des sources",
+     "rounded figure consistency interval claim insee table pas arrondi"),
     ("utc_tt_offset_named_table", "/api/v1/time/tai-utc", "time",
      "tai-utc et tt-utc par instant, vintage iers nombree",
      "tai utc tt leap second seconde intercalaire mjd iers usno drift"),
@@ -1671,7 +1675,11 @@ def manifest_text(version):
         ls = body.split("\n")
         ls[0] += (" | dense fold")
         body = "\n".join(ls)
-    return body + "# sha256=" + _sha(body.rstrip("\n")) + "\n"
+    # b160_hermes STRUCTUREL : la signature du fold passe en entete
+    # HTTP X-Mechacut-Fold-Sha (main.agent_manifest) — le corps ne paie
+    # plus ses 75 octets de preuve ; meme verif, transport meilleur.
+    # Les pages SKILL/<tools> gardent leur ligne (pas de budget).
+    return body
 
 
 def tool_spec(name, mcp_schema):

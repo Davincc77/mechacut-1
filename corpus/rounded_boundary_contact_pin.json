@@ -1,0 +1,15 @@
+{
+ "name": "rounded_boundary_contact_pin",
+ "path": "/api/v1/num/rounded-consistency",
+ "body": {
+  "claim": "219425",
+  "claim_step": "1",
+  "op": "identity",
+  "inputs": [
+   {
+    "value": "219424",
+    "step": "1"
+   }
+  ]
+ }
+}

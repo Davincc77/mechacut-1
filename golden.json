@@ -362,6 +362,7 @@
   "repair_all_classes": "200:5991350b4075fa30b02812f1e35c57f2e2742d5eb48bad811c459d618bf32d97",
   "reshape_missing": "400:cc6e446abaa7a59e8aae7a3cc8313a2c6a306069bf7dcba62b23af4f6969a190",
   "reshape_ok": "200:90a877b806bb828bf0f06d32f6ff0238a00ab874e00d85e4ab5d6c06f6ff954a",
+  "rounded_boundary_contact_pin": "200:c095df191cb2a450d7e62d3259df6997132c02561eb5e43397e571987cbf8c73",
   "schedule_holidays_be_2026_pin": "200:ec3d715f40917c34540e7a5997a01c80fb99b3f8aaa8cc9114060eb883ea93b4",
   "schedule_holidays_fr2026": "200:bdf6d8249023335153eed780ac25e8b571dacd70033ff40809482d00a90aa9c9",
   "schedule_holidays_lu_2026_pin": "200:93c0e5047e9a315f90cf7e6b48819ddd8f2d6df157ba41d8c9fb1de5b7376e73",

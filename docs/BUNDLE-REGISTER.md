@@ -249,3 +249,19 @@ change, ce fichier ment — le corriger fait partie de la taxe.
   7.57531125 » non rejouable depuis la ligne USNO a une date propre ;
   trace maison 1969-01-01 = 7.0540020 (chaine 1970~8.00, 1972=10.0).
   Suite 2694+2 fusionnee, golden 502, pins 231/232/240.
+
+- **160_hermes v1.73.0** : `rounded_figure_consistency` (Seal, recu
+  9bd14667, ADMIS 27-11 CONDITION « golds a compenser » — REMPLIE : les
+  10 attendus sont RE-TRACES MAISON sur les intervalles d'arrondi, le
+  blob du proposeur n'a servi a rien). Un chiffre publie au pas s =
+  [v-s/2, v+s/2] (Fraction exacte) ; operations fermes identity/sum/
+  difference/percent_change evaluees aux coins ; verdict avec CONTACT A
+  LA BORNE NOMME — le « 1 faux WRONG sur 16 » du gate (l'artifact
+  editeur 219 425 vs 219 424) devient un consistent motive, et le viral
+  « 40 000 deces en moins » ressort contradicted gap 95 000 SIGNE
+  INVERSE. Pas publie absent = refuse ; pas non-puissant-de-dix =
+  refuse ; base traversant zero = refuse. Tete payee STRUCTURELLEMENT :
+  la signature du fold passe en entete X-Mechacut-Fold-Sha (-74 octets,
+  meme preuve, corps plus leger) — la marge 34 qui reste couvre la
+  relance du tri sec_13f sans nouvelle prose. Suite 2704+2, golden 503
+  adds-only.

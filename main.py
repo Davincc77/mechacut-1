@@ -294,6 +294,7 @@ import meankit
 import seatskit
 import standingskit
 import ttutckit
+import roundkit
 import chi2kit
 import juliankit
 import pep440kit
@@ -433,7 +434,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.72.0",
+    version="1.73.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -6233,6 +6234,38 @@ def api_tai_utc(req: TtaiUtcRequest):
     return err if err else body
 
 
+# --------------- bundle 160_hermes: cohérence des chiffres arrondis
+
+class RoundedConsistencyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    claim: str
+    op: str
+    inputs: List[Dict[str, Any]]
+    claim_step: Optional[str] = None
+
+
+def run_rounded_figure_consistency(args: dict):
+    try:
+        req = RoundedConsistencyRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e),
+                                 tool="rounded_figure_consistency")
+    try:
+        out = roundkit.judge(req.claim, req.op, req.inputs,
+                             req.claim_step)
+    except roundkit.RoundError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="rounded_figure_consistency")
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/num/rounded-consistency")
+def api_rounded_consistency(req: RoundedConsistencyRequest):
+    body, err = run_rounded_figure_consistency(req.model_dump())
+    return err if err else body
+
+
 # --------------------------------------------- bundle 7.1: text tools
 
 class TextCountRequest(BaseModel):
@@ -7477,8 +7510,12 @@ def api_eth_receipt(req: ReceiptMatchRequest):
 # ------------------------------------- bundle 0: agent navigation (free)
 
 @app.get("/agent/manifest", response_class=PlainTextResponse)
-def agent_manifest():
-    return routing.manifest_text(app.version)
+def agent_manifest(response: Response):
+    body = routing.manifest_text(app.version)
+    import hashlib
+    response.headers["X-Mechacut-Fold-Sha"] = hashlib.sha256(
+        body.rstrip("\n").encode("utf-8")).hexdigest()
+    return body
 
 
 RECIPE_SPECS = [
@@ -9046,6 +9083,7 @@ TOOL_RUN = {
            "standings_tiebreak_named": run_standings_tiebreak_named,
            "weighted_mean_exact": run_weighted_mean_exact,
            "utc_tt_offset_named_table": run_utc_tt_offset_named_table,
+           "rounded_figure_consistency": run_rounded_figure_consistency,
            "stats_chi2": run_stats_chi2,
            "benford_digit_test": run_benford_digit_test,
            "date_julian_gregorian": run_date_julian_gregorian,
@@ -11821,6 +11859,25 @@ MCP_TOOLS = [
                      "YYYY-MM-DD ou instant ISO (23:59:60 admis les "
                      "soirs emis)"}},
              "required": ["utc"]}},
+        {"name": "rounded_figure_consistency",
+         "description": "Juger une assertion chiffree quand les chiffres "
+                        "sources etaient PUBLIES ARRONDIS : chaque valeur "
+                        "au pas s designe un intervalle exact [v-s/2, "
+                        "v+s/2], l'operation (identity / sum / difference "
+                        "/ percent_change, jeu ferme, monotone aux coins) "
+                        "est evaluee dessus. consistent dit aussi le "
+                        "CONTACT A LA BORNE — l'artifact editeur « 1 en "
+                        "trop » que le gate de la vague 2 marquait WRONG "
+                        "devient un verdict nomme. Sans pas publie : "
+                        "refuse (la porte ne devine pas la tolerance). "
+                        "Fraction exacte partout, gap aux bornes rendu.",
+         "inputSchema": {"type": "object", "properties": {
+             "claim": {"type": "string"},
+             "claim_step": {"type": "string"},
+             "op": {"type": "string", "enum": ["identity", "sum",
+                  "difference", "percent_change"]},
+             "inputs": {"type": "array", "items": {"type": "object"}}},
+             "required": ["claim", "op", "inputs"]}},
     {
         "name": "text_mojibake",
         "description": (

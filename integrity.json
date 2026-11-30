@@ -6082,6 +6082,23 @@
   },
   {
    "body": {
+    "claim": "219425",
+    "claim_step": "1",
+    "inputs": [
+     {
+      "step": "1",
+      "value": "219424"
+     }
+    ],
+    "op": "identity"
+   },
+   "name": "rounded_boundary_contact_pin",
+   "path": "/api/v1/num/rounded-consistency",
+   "sha256": "c095df191cb2a450d7e62d3259df6997132c02561eb5e43397e571987cbf8c73",
+   "status": 200
+  },
+  {
+   "body": {
     "country": "be",
     "year": 2026
    },
