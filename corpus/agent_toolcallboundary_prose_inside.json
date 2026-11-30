@@ -1,0 +1,7 @@
+{
+  "name": "agent_toolcallboundary_prose_inside",
+  "path": "/api/v1/agent/toolcall-boundary",
+  "body": {
+    "text": "<thinking>some models use <function=foo>, others <tool_call></thinking>"
+  }
+}

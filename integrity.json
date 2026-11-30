@@ -1345,6 +1345,24 @@
   },
   {
    "body": {
+    "text": "<function=search query=\"weather\"></function_calls>"
+   },
+   "name": "agent_toolcallboundary_genuine",
+   "path": "/api/v1/agent/toolcall-boundary",
+   "sha256": "5dc80208f47f7fe8d7ad0f1f41b2a9caf14289ed53e0a7523cef229f016aa934",
+   "status": 200
+  },
+  {
+   "body": {
+    "text": "<thinking>some models use <function=foo>, others <tool_call></thinking>"
+   },
+   "name": "agent_toolcallboundary_prose_inside",
+   "path": "/api/v1/agent/toolcall-boundary",
+   "sha256": "82a1b6f23399e3054920d0ef59a4ecfb092d3f33c566678050254e4ab08eda74",
+   "status": 200
+  },
+  {
+   "body": {
     "tools": [
      {
       "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1",

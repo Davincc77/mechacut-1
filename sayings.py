@@ -705,6 +705,16 @@ SAY = {
               "compte un succès — quel canal porte l'échec ?",
         "pt": "a ferramenta respondeu « conexão recusada » mas o "
               "cliente conta sucesso — em que canal está a falha?"},
+    "/api/v1/agent/toolcall-boundary": {
+        "en": "the model wrote 'maybe <function=...>' inside its "
+              "thinking — is that a call to run, or prose a parser "
+              "scanned as a call?",
+        "fr": "le modèle écrit « peut-être <function=...> » dans son "
+              "raisonnement — appel à exécuter, ou prose qu'un parseur "
+              "lit comme un appel ?",
+        "pt": "o modelo escreveu « talvez <function=...> » dentro do "
+              "raciocínio — é uma chamada a rodar, ou prosa que o "
+              "parser leu como chamada?"},
     "/api/v1/shop/gift-voucher": {
         "en": "€50 gift voucher from Dublin, printed dead last "
               "month — five-year law: alive or not?",

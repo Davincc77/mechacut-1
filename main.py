@@ -332,6 +332,7 @@ import overlapkit
 import mclistkit
 import bigintkit
 import failchankit
+import toolcallkit
 import settlementkit
 import cliffkit
 import payscalekit
@@ -434,7 +435,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.73.0",
+    version="1.74.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -2393,6 +2394,32 @@ def run_agent_fail_channel(args: dict):
 @app.post("/api/v1/agent/fail-channel")
 def api_agent_fail_channel(req: AgentFailChannelRequest):
     body, err = run_agent_fail_channel(req.model_dump())
+    return err if err else body
+
+
+class AgentToolcallBoundaryRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str
+
+
+def run_agent_toolcall_boundary(args: dict):
+    try:
+        req = AgentToolcallBoundaryRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e))
+    try:
+        out = toolcallkit.toolcall_boundary(req.text)
+    except toolcallkit.ToolCallBoundaryError as e:
+        return None, bad_request(
+            [{"field": e.field, "message": e.message,
+              "expected": e.expected}])
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/agent/toolcall-boundary")
+def api_agent_toolcall_boundary(req: AgentToolcallBoundaryRequest):
+    body, err = run_agent_toolcall_boundary(req.model_dump())
     return err if err else body
 
 
@@ -9031,6 +9058,7 @@ TOOL_RUN = {
            "agent_retrybudget": run_agent_retrybudget,
            "agent_mcpaudit": run_agent_mcp_audit,
            "agent_failchan": run_agent_fail_channel,
+           "agent_toolcallboundary": run_agent_toolcall_boundary,
            "agent_mcpsurface": run_agent_mcp_surface,
            "agent_contexttax": run_agent_context_tax,
            "agent_costdiff": run_agent_cost_diff,
@@ -13893,6 +13921,27 @@ MCP_TOOLS = [
             "required": ["result"],
             "properties": {
                 "result": {"type": "object"},
+            },
+        },
+    },
+    {
+        "name": "agent_toolcallboundary",
+        "description": (
+            "Is a tool-call token in a model's raw output PROSE inside a "
+            "reasoning block (a false positive the parser must NOT act on) "
+            "or a genuine call? Paste the raw text: splits on the template's "
+            "reasoning delimiters (think and reasoning XML blocks), then "
+            "classifies every <function=, <tool_call>, <invoke, <parameter "
+            "token as prose_false_positive (inside a block — the lmstudio "
+            "#1592 / strix #439 infinite-loop bug) or genuine_call. Unclosed "
+            "blocks extend to the end; a token crossing a boundary is flagged. "
+            "Static text only — never fetches, never parses a real model. Free."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["text"],
+            "properties": {
+                "text": {"type": "string"},
             },
         },
     },

@@ -292,6 +292,18 @@ TABLE = (
      "protocol tool error lure false success call result canal "
      "echec resultat silencieux iserror absence promesse fausse "
      "canal falha resultado silencioso iserror ausente promessa"),
+    ("agent_toolcallboundary", "/api/v1/agent/toolcall-boundary", "checks",
+     "is this tool-call token PROSE inside a reasoning block (a false "
+     "positive the parser must NOT execute) or a genuine call? pasted raw "
+     "model output split on thinking/reasoning delimiters, every call "
+     "token verdict prose_false_positive vs genuine_call",
+     "tool call boundary parser prose reasoning block thinking false "
+     "positive function_calls tool_call invoke parameter execute genuine "
+     "loop lmstudio strix scanner "
+     "appel outil frontiere prose raisonnement bloc thinking faux positif "
+     "function tool_call invoke parametre executer veritable boucle "
+     "parser analisador chamada ferramenta fronteira prosa raciocinio "
+     "bloco falso positivo genuino executar loop"),
     ("agent_mcpaudit", "/api/v1/agent/mcp-audit", "checks",
      "pasted MCP tools/list judged against named wire-shape "
      "rejection rules, before any client can silently drop it",
@@ -1521,7 +1533,7 @@ def manifest_text(version):
           # DEJA ailleurs » dedoublonne). Mesure : -212 octets rendus,
           # +26 au pointeur, marge 10 -> ~160.
           + "packs: /SKILL-<pack>.md; "
-          "plain line=free;"
+          "line=free;"
           # b155 REMESURE : « plain line=free » REVIENT en tete. La coupe
           # b154 avait tort contre la doctrine b128 (« l'absence a son
           # operateur ») : dans le corps plie, le non-label des lignes
@@ -1586,7 +1598,15 @@ def manifest_text(version):
           #; « storyboards, shot lists, breakdowns » en SLASHES.
           # Mesure b112 : 208 lignes / 8 99x octets — marge relevee
           # a l'annonce, jamais de memoire.
-          "/api/v1/pipeline; "
+          # b161 elagage MESURE (+agent_toolcallboundary, 54 octets sur une
+          # marge de 33) : « /api/v1/pipeline » COUPE de la tete — la porte
+          # du pipeline est PORTEE par SKILL.md (ligne 30, `POST
+          # /api/v1/pipeline {...}`) et README (ligne 351) ; le pipeline
+          # n'est pas un outil de TABLE, sa porte n'est pas un claim de
+          # surface. Et « plain » COUPE de « plain line=free » (adjectif,
+          # precedent b107) — l'operateur free est le token « line=free »,
+          # la convention b155 est intacte. Voisin « /api/v1/agent/proposals »
+          # RESTE (pin b90 — le registre, lui, EST une porte de surface).
         # b136_hermes elagage MESURE (+2 lignes = 101 octets sur une
         # marge de 79) : trois coupes a claim constant. n°1 : le label
         # « proposals: » COUPE — le chemin /api/v1/agent/proposals se

@@ -1,0 +1,7 @@
+{
+  "name": "agent_toolcallboundary_genuine",
+  "path": "/api/v1/agent/toolcall-boundary",
+  "body": {
+    "text": "<function=search query=\"weather\"></function_calls>"
+  }
+}

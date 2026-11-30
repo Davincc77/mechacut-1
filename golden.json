@@ -63,6 +63,8 @@
   "agent_resultcliff_vscode_pin": "200:b3355973a7aaa6c33c44f1684d6603e1db0bd69d013eef62bfd6e0e3a15cec2b",
   "agent_retrybudget_abort": "200:2145b7e754ef55352c2e68b5da4e4a1a7e9003787d2f7680269614f7558754ab",
   "agent_retrybudget_repeat": "200:f1daf7e0ef23f5c41517d9af7db7f276a819cb581b2bc90f7be2517deecaf178",
+  "agent_toolcallboundary_genuine": "200:5dc80208f47f7fe8d7ad0f1f41b2a9caf14289ed53e0a7523cef229f016aa934",
+  "agent_toolcallboundary_prose_inside": "200:82a1b6f23399e3054920d0ef59a4ecfb092d3f33c566678050254e4ab08eda74",
   "agent_tooloverlap_deep_head_pin": "200:69119fbf5f98c994ac8be1aaf1f10afad1b7fc4f6b5fdf97fcdf5a5b4af72ba0",
   "agent_tooloverlap_dup_refuse_pin": "400:3ebe6a2ae94fd9a1b8531ecaae7e25d8351936ce16db315b5049d758ce8ec99f",
   "agent_tooloverlap_fold_overwrite_pin": "200:ab258d2265a4009b652f538d22a6197d4920f94c3ddb0f549ab2a5d51cd56e0c",
