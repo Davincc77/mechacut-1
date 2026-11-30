@@ -850,6 +850,9 @@ TABLE = (
      "hmac sign verify webhook authenticity shared secret signature "
      "inter-agent trust signer vérifier signature secret partagé "
      "hmac assinar verificar assinatura segredo compartilhado"),
+    ("utc_tt_offset_named_table", "/api/v1/time/tai-utc", "time",
+     "tai-utc et tt-utc par instant, vintage iers nombree",
+     "tai utc tt leap second seconde intercalaire mjd iers usno drift"),
     ("standings_tiebreak_named", "/api/v1/sport/standings", "checks",
      "classement sportif, departage face-a-face calcule regle nommee",
      "standings league table tiebreak head to face rfef la liga "

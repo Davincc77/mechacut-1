@@ -293,6 +293,7 @@ import vatkit
 import meankit
 import seatskit
 import standingskit
+import ttutckit
 import chi2kit
 import juliankit
 import pep440kit
@@ -432,7 +433,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.71.0",
+    version="1.72.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -6204,6 +6205,34 @@ def api_weighted_mean(req: WeightedMeanRequest):
     return err if err else body
 
 
+# ------------------------- bundle 159_hermes: table TAI-UTC vintage IERS
+
+class TtaiUtcRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    utc: str
+
+
+def run_utc_tt_offset_named_table(args: dict):
+    try:
+        req = TtaiUtcRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e),
+                                 tool="utc_tt_offset_named_table")
+    try:
+        out = ttutckit.offsets(req.utc)
+    except ttutckit.TTError as e:
+        return None, bad_request([{"field": e.field, "message": e.msg}],
+                                 tool="utc_tt_offset_named_table")
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/time/tai-utc")
+def api_tai_utc(req: TtaiUtcRequest):
+    body, err = run_utc_tt_offset_named_table(req.model_dump())
+    return err if err else body
+
+
 # --------------------------------------------- bundle 7.1: text tools
 
 class TextCountRequest(BaseModel):
@@ -9016,6 +9045,7 @@ TOOL_RUN = {
            "seat_allocation": run_seat_allocation,
            "standings_tiebreak_named": run_standings_tiebreak_named,
            "weighted_mean_exact": run_weighted_mean_exact,
+           "utc_tt_offset_named_table": run_utc_tt_offset_named_table,
            "stats_chi2": run_stats_chi2,
            "benford_digit_test": run_benford_digit_test,
            "date_julian_gregorian": run_date_julian_gregorian,
@@ -11774,6 +11804,23 @@ MCP_TOOLS = [
              "values": {"type": "array", "items": {"type": "string"}},
              "weights": {"type": "array", "items": {"type": "string"}}},
              "required": ["values", "weights"]}},
+        {"name": "utc_tt_offset_named_table",
+         "description": "TAI-UTC et TT-UTC a un instant UTC depuis la "
+                        "table fermee datee USNO tai-utc.dat (1961-1971 "
+                        "en regime lineaire, 1968 FEB 1, 1972+ en "
+                        "secondes entieres). CHAQUE reponse porte sa "
+                        "vintage (source, sha256, date d'extraction) — "
+                        "condition signee. Le 23:59:60 n'existe que les "
+                        "soirs emis (2015-12-31 annulee refusee par nom, "
+                        "Bulletin C 49) ; avant 1961 refuse ; depuis "
+                        "2017 la continuation est DITE (CGPM 2026 : "
+                        "suppression 2027-05-20). TT=TAI+32.184 nommee "
+                        "retroactive avant 1977.",
+         "inputSchema": {"type": "object", "properties": {
+             "utc": {"type": "string", "description":
+                     "YYYY-MM-DD ou instant ISO (23:59:60 admis les "
+                     "soirs emis)"}},
+             "required": ["utc"]}},
     {
         "name": "text_mojibake",
         "description": (

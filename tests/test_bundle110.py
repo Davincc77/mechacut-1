@@ -403,7 +403,7 @@ def test_manifest_182_et_ligne_lu():
     # le meme nom) — le compteur lu reste le test : TABLE 193 -
     # recipes 9 = 184 transforms, compte a la main.
     # b113 relève : TABLE 194 - recipes 9 = 185 transforms, compte à la main.
-    assert "230 transforms + 9 recipes" in body  # +agent_failchan b158 : 239 TABLE - 9 = 230
+    assert "231 transforms + 9 recipes" in body  # b159_herm : fail-channel (158) + utc_tt (159), 240-9=231  # +agent_failchan b158 : 239 TABLE - 9 = 230
     assert "shop_soldes_lu /api/v1/shop/soldes-lu" in body  # b132: la gouttiere a paye l elagage ; b133: le label « free » est TOMBE de la ligne (eiquette pliee — la lecon b132 « la gouttiere est LUE » rejouee : cette assertion se SYNCHRONE ici, cap/paid restent nommes)
     assert len(body.encode("utf-8")) < 9216  # plafond 9 Kio porte 29-11 b157
 
@@ -467,7 +467,7 @@ def test_onze_pins_soldeslu_adds_only():
     # b149 relève à 482 : +4 id_checkdigit sepa_ci (valid MT worked
     # example, generate, illustrative-fail AT97, autodetect ES23),
     # adds-only zéro suppression
-    assert len(g) == 501  # +agent_failchan 3 pins b158 ; previous 498 (b153/b152 display+energy)
+    assert len(g) == 502  # +agent_failchan 3 pins b158 ; previous 498 (b153/b152 display+energy)
     assert g["shop_soldesbe_luxembourg_refuse"].startswith("400:")
 
 

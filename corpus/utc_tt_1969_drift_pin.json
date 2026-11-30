@@ -1,0 +1,7 @@
+{
+ "name": "utc_tt_1969_drift_pin",
+ "path": "/api/v1/time/tai-utc",
+ "body": {
+  "utc": "1969-01-01"
+ }
+}

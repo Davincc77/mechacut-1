@@ -7630,6 +7630,15 @@
   },
   {
    "body": {
+    "utc": "1969-01-01"
+   },
+   "name": "utc_tt_1969_drift_pin",
+   "path": "/api/v1/time/tai-utc",
+   "sha256": "4708c271dd96197ce01efd4e06dfd2aeaee66b8249455e87b13104b6d212cf61",
+   "status": 200
+  },
+  {
+   "body": {
     "payload": {
      "age": "young"
     },

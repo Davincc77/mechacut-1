@@ -234,3 +234,18 @@ change, ce fichier ment — le corriger fait partie de la taxe.
   dans sa tete : SKILL-MINI muet, landing 0, cartes 0) ; assert lignes
   = IDENTITE structurelle (TABLE+2 : entete+entrees+signature du fold).
   Suite 2672+2, golden 498 adds-only, MCP 230.
+
+- **159_hermes v1.72.0** : `utc_tt_offset_named_table` (Host, recu
+  bc9e1f2e, ADMIS 27-11 CONDITION SIGNEE). Numero re-attribue : la
+  maison avait prepare ce lot sous « 158 » PENDANT qu'une autre main
+  publiait son bundle158 (/agent/fail-channel) — rebase confit, reprise
+  propre par-dessus, coexistence dite. Table fermee datee USNO
+  tai-utc.dat retiree ce soir du serveur officiel (41 rangees, sha
+  3524e1ae...310c3 dans le module ET dans CHAQUE reponse — pas de
+  vintage, pas d'emission). 1961-1971 lineaire Decimal exact ;
+  23:59:60 seulement les soirs emis (2015-12-31 annulee refusee par
+  nom, Bulletin C 49) ; continuation dite depuis 2017 (CGPM 2026 :
+  suppression 2027-05-20). ECART PROPOSEUR CONSIGNE : leur « 1969 =
+  7.57531125 » non rejouable depuis la ligne USNO a une date propre ;
+  trace maison 1969-01-01 = 7.0540020 (chaine 1970~8.00, 1972=10.0).
+  Suite 2694+2 fusionnee, golden 502, pins 231/232/240.
