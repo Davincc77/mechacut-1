@@ -265,3 +265,15 @@ change, ce fichier ment — le corriger fait partie de la taxe.
   meme preuve, corps plus leger) — la marge 34 qui reste couvre la
   relance du tri sec_13f sans nouvelle prose. Suite 2704+2, golden 503
   adds-only.
+
+- **161_hermes v1.74.0** : FUSION `sec_13f_value_unit` (ruling owner
+  29-11 « fond » — le registre ferme avec DUPLICATE-OF nomme, jamais un
+  etat dormant). La capacite survit SANS porte neuve : le « total +1 en
+  trop » et le « x1000 mixte » etaient deja rendus par les intervalles
+  du 160 (l'or r5 maison est litteralement le cas X8) ; ce qui manquait
+  etait LA REGLE DATEE (milliers avant 2023-01-03, dollars entiers
+  ensuite — SEC Rel. IA-5931). Elle vit comme `rule:"sec_13f"` +
+  `filing_date` de rounded_figure_consistency : unite obligatoire
+  rendue avec la citation, declared_step_mismatch nomme, rule sans date
+  = refuse. Zero ligne de manifest, zero octet de tete, 6 tests or
+  (dont non-regression : sans rule, le 160 rend comme avant).

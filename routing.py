@@ -865,7 +865,8 @@ TABLE = (
     ("rounded_figure_consistency", "/api/v1/num/rounded-consistency",
      "numbers",
      "assertion chiffree contre intervalles d'arrondi des sources",
-     "rounded figure consistency interval claim insee table pas arrondi"),
+     "rounded figure consistency interval claim insee table pas arrondi "
+     "13f sec thousands dollars unite regle datee"),
     ("utc_tt_offset_named_table", "/api/v1/time/tai-utc", "time",
      "tai-utc et tt-utc par instant, vintage iers nombree",
      "tai utc tt leap second seconde intercalaire mjd iers usno drift"),

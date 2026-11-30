@@ -1,0 +1,16 @@
+{
+ "name": "rounded_sec13f_era_pin",
+ "path": "/api/v1/num/rounded-consistency",
+ "body": {
+  "claim": "5000",
+  "op": "identity",
+  "rule": "sec_13f",
+  "inputs": [
+   {
+    "value": "5000",
+    "step": "1"
+   }
+  ],
+  "filing_date": "2022-12-30"
+ }
+}

@@ -26,6 +26,20 @@ from fractions import Fraction as F
 
 OPS = {"identity": 1, "difference": 2, "percent_change": 2, "sum": None}
 
+# FUSION sec_13f (ruling owner 29-11 « fond ») : la regle datee du Form
+# 13F — amendements SEC (Rel. IA-5931), valeurs en MILLIERS de dollars
+# avant le 2023-01-03, en DOLLARS ENTIERS a partir du 2023-01-03. Elle
+# vit ici comme regle optionnelle de cette porte : pas de ligne neuve au
+# manifest, la date d'effet est citee dans chaque reponse.
+RULES = {
+    "sec_13f": {"effective": "2023-01-03",
+                "before": "thousands of USD",
+                "after": "whole USD",
+                "step_before": "1000", "step_after": "1",
+                "cite": "SEC Form 13F amendments, Rel. IA-5931, "
+                        "effective 2023-01-03"},
+}
+
 
 class RoundError(Exception):
     def __init__(self, msg, field):
@@ -62,7 +76,8 @@ def _iv(v, s):
     return (v - s / 2, v + s / 2)
 
 
-def judge(claim, op, inputs, claim_step=None):
+def judge(claim, op, inputs, claim_step=None, rule=None,
+          filing_date=None):
     if op not in OPS:
         raise RoundError("op must be one of %s — anything else needs "
                          "its own monotonicity argument, and this door "
@@ -116,6 +131,32 @@ def judge(claim, op, inputs, claim_step=None):
             contact = "boundary"
     out = {"op": op, "interval": [_s(lo), _s(hi)],
            "verdict": "consistent" if gap == 0 else "contradicted"}
+    if rule is not None:
+        ru = str(rule).strip().lower()
+        if ru not in RULES:
+            raise RoundError("rule %r is not a dated statutory rule this "
+                             "door knows (known: %s) — the door names "
+                             "rules, it does not guess eras"
+                             % (rule, ", ".join(sorted(RULES))), "rule")
+        fd = str(filing_date or "").strip()
+        if len(fd) != 10 or fd[4] != "-" or fd[7] != "-" or not (
+                fd[:4].isdigit() and fd[5:7].isdigit() and fd[8:].isdigit()):
+            raise RoundError("rule %s is date-dependent: filing_date "
+                             "(YYYY-MM-DD) is required — which era "
+                             "applies is exactly the question the rule "
+                             "answers, the door will not pick it for "
+                             "you" % ru, "filing_date")
+        r = RULES[ru]
+        before = fd < r["effective"]
+        req_step = r["step_before"] if before else r["step_after"]
+        mismatch = [i for i, s in enumerate(steps) if s != F(req_step)]
+        out["unit_rule"] = {"rule": ru,
+                            "required": r["before"] if before else r["after"],
+                            "required_step": req_step,
+                            "filing_date": fd, "cite": r["cite"]}
+        if mismatch:
+            out["unit_rule"]["declared_step_mismatch"] = [
+                "inputs[%d]" % i for i in mismatch]
     if gap:
         out["gap"] = _s(gap)
     if contact:

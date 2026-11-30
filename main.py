@@ -6269,6 +6269,8 @@ class RoundedConsistencyRequest(BaseModel):
     op: str
     inputs: List[Dict[str, Any]]
     claim_step: Optional[str] = None
+    rule: Optional[str] = None
+    filing_date: Optional[str] = None
 
 
 def run_rounded_figure_consistency(args: dict):
@@ -6279,7 +6281,7 @@ def run_rounded_figure_consistency(args: dict):
                                  tool="rounded_figure_consistency")
     try:
         out = roundkit.judge(req.claim, req.op, req.inputs,
-                             req.claim_step)
+                             req.claim_step, req.rule, req.filing_date)
     except roundkit.RoundError as e:
         return None, bad_request([{"field": e.field, "message": e.msg}],
                                  tool="rounded_figure_consistency")

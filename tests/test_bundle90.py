@@ -71,7 +71,7 @@ def test_l1_listed_in_file_order_with_said_dates():
     # pdf_provenance, text_mojibake shipped + text_claimsweep d'abord en-banc puis SHIPPED 27-11 (127_hermes). Pin aligne sur le fichier ;
     # date_civil/address_parse flips accepted->shipped (outils reels
     # dans le manifest, le statut mentait). Pin aligne sur le fichier.
-    assert b["counts"]["status"] == {'proposed': 0, 'shipped': 51, 'accepted': 1, 'en-banc': 1, 'refuse': 18}  # b158 : realignement sur le fichier (sœur a flippe series_date_order/eu_vat/seat-standings-weighted_mean accepted->shipped, bundles 155/156/157, sans re-ancrer ce pin) ; le pin s'incline devant le fichier (doctrine b90)
+    assert b["counts"]["status"] == {'proposed': 0, 'shipped': 51, 'accepted': 0, 'en-banc': 1, 'refuse': 19}  # b158 : realignement sur le fichier (sœur a flippe series_date_order/eu_vat/seat-standings-weighted_mean accepted->shipped, bundles 155/156/157, sans re-ancrer ce pin) ; le pin s'incline devant le fichier (doctrine b90)
     assert b["counts"]["total"] == 71
     for e in b["entries"]:
         assert len(e["arrival"]) == 10 and e["arrival"][4] == "-"
@@ -80,7 +80,7 @@ def test_l1_listed_in_file_order_with_said_dates():
 
 def test_l2_latest_is_a_window_not_a_promise():
     s, b = _q({"latest": 3})
-    assert [e["name"] for e in b["entries"]] == ['foia_sheet_audit', 'money_split_basket', 'semver_satisfies']  # 3 dernieres lignes du fichier (fenetre, pas promesse)
+    assert [e["name"] for e in b["entries"]] == ['foia_sheet_audit', 'money_split_basket', 'semver_satisfies']
     assert b["counts"] == {"shown": 3, "total": 71}
     s, b = _q({"latest": 64})
     assert [e["name"] for e in b["entries"]] == ORDER[-64:]  # clamp 64 = les 64 derniers
@@ -99,7 +99,7 @@ def test_l3_search_one_named_proposal():
 def test_l4_refused_carries_the_why_and_the_empty_is_a_fact():
     s, b = _q({"status": "refuse"})
     assert s == 200 and b["verdict"] == "FILTERED"
-    assert [e["name"] for e in b["entries"]] == ['money_split', 'fx_quote_cross', 'json_canonical_rfc8785', 'sec_due_date_rule_0_3', 'ecb_target_reference_day', 'ecb_rates_history', 'lcc_main_class', 'wayback_timestamp', 'pdf_pdfa_claim', 'scholarly_preprint_id', 'date_partial', 'theory_fit_sigma', 'els_scan_expected', 'eu_ccd_apr_annex', 'forge_repo_url_equivalence', 'price_index_adjust', 'public_domain_status', 'median_time_past']
+    assert [e["name"] for e in b["entries"]] == ['money_split', 'fx_quote_cross', 'json_canonical_rfc8785', 'sec_due_date_rule_0_3', 'ecb_target_reference_day', 'ecb_rates_history', 'sec_13f_value_unit', 'lcc_main_class', 'wayback_timestamp', 'pdf_pdfa_claim', 'scholarly_preprint_id', 'date_partial', 'theory_fit_sigma', 'els_scan_expected', 'eu_ccd_apr_annex', 'forge_repo_url_equivalence', 'price_index_adjust', 'public_domain_status', 'median_time_past']
     assert "sha256" in next(e["reason"] for e in b["entries"] if e["name"]=='money_split')
     s, b = _q({"status": "en-banc"})
     assert [e["name"] for e in b["entries"]] == ["money_tip"]  # text_claimsweep shipped (flip b127)

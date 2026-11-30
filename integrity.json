@@ -6142,6 +6142,24 @@
   },
   {
    "body": {
+    "claim": "5000",
+    "filing_date": "2022-12-30",
+    "inputs": [
+     {
+      "step": "1",
+      "value": "5000"
+     }
+    ],
+    "op": "identity",
+    "rule": "sec_13f"
+   },
+   "name": "rounded_sec13f_era_pin",
+   "path": "/api/v1/num/rounded-consistency",
+   "sha256": "8c963312c3f51a50cca2304e134868c8a193c8134d5b61061cabfdeb34da870f",
+   "status": 200
+  },
+  {
+   "body": {
     "country": "be",
     "year": 2026
    },
