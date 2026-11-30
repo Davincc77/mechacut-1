@@ -263,6 +263,55 @@
   },
   {
    "body": {
+    "result": {
+     "error": {
+      "code": -32602,
+      "message": "Unknown tool: invalid_tool_name"
+     },
+     "id": 3,
+     "jsonrpc": "2.0"
+    }
+   },
+   "name": "agent_failchan_jsonrpc_error",
+   "path": "/api/v1/agent/fail-channel",
+   "sha256": "edb60c3a01fca130c7a57351cfcbcb6704a929689a0eba92ac2f3656077c6b03",
+   "status": 200
+  },
+  {
+   "body": {
+    "result": {
+     "content": [
+      {
+       "text": "Database connection failed",
+       "type": "text"
+      }
+     ]
+    }
+   },
+   "name": "agent_failchan_silent_failure",
+   "path": "/api/v1/agent/fail-channel",
+   "sha256": "b4342fac50f71a94f92239d48c03d9ded5be770f2463905f43b67fdc6a035860",
+   "status": 200
+  },
+  {
+   "body": {
+    "result": {
+     "content": [
+      {
+       "text": "missing required field 'amount'",
+       "type": "text"
+      }
+     ],
+     "isError": true
+    }
+   },
+   "name": "agent_failchan_tool_error",
+   "path": "/api/v1/agent/fail-channel",
+   "sha256": "c21fcb39202b131ebba42f2f89b4f981df76c21e1110a6e146ede067455109c8",
+   "status": 200
+  },
+  {
+   "body": {
     "initialize": {
      "protocolVersion": "2025-06-18",
      "serverInfo": {

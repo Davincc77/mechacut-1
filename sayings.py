@@ -698,6 +698,13 @@ SAY = {
               "core, muter ou abandonner ?",
         "pt": "o mesmo erro tres vezes seguidas — repetir, mudar "
               "ou parar?"},
+    "/api/v1/agent/fail-channel": {
+        "en": "the tool answered 'database connection failed' but the "
+              "client calls it a success — which channel is it on?",
+        "fr": "l'outil répond « connexion refusée » mais le client "
+              "compte un succès — quel canal porte l'échec ?",
+        "pt": "a ferramenta respondeu « conexão recusada » mas o "
+              "cliente conta sucesso — em que canal está a falha?"},
     "/api/v1/shop/gift-voucher": {
         "en": "€50 gift voucher from Dublin, printed dead last "
               "month — five-year law: alive or not?",

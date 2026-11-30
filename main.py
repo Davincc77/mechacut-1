@@ -329,6 +329,7 @@ import tooltrimkit
 import overlapkit
 import mclistkit
 import bigintkit
+import failchankit
 import settlementkit
 import cliffkit
 import payscalekit
@@ -431,7 +432,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.70.0",
+    version="1.71.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -2364,6 +2365,32 @@ def run_agent_retrybudget(args: dict):
 @app.post("/api/v1/agent/retry-budget")
 def api_agent_retrybudget(req: AgentRetryBudgetRequest):
     body, err = run_agent_retrybudget(req.model_dump())
+    return err if err else body
+
+
+class AgentFailChannelRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    result: Dict[str, Any]
+
+
+def run_agent_fail_channel(args: dict):
+    try:
+        req = AgentFailChannelRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e))
+    try:
+        out = failchankit.agent_fail_channel(req.result)
+    except failchankit.FailChanError as e:
+        return None, bad_request(
+            [{"field": e.field, "message": e.message,
+              "expected": e.expected}])
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/agent/fail-channel")
+def api_agent_fail_channel(req: AgentFailChannelRequest):
+    body, err = run_agent_fail_channel(req.model_dump())
     return err if err else body
 
 
@@ -8937,6 +8964,7 @@ TOOL_RUN = {
            "proposals_registry": lambda a: registry.query(name=a.get("name") or None, status=a.get("status") or None, latest=a.get("latest")),
            "agent_retrybudget": run_agent_retrybudget,
            "agent_mcpaudit": run_agent_mcp_audit,
+           "agent_failchan": run_agent_fail_channel,
            "agent_mcpsurface": run_agent_mcp_surface,
            "agent_contexttax": run_agent_context_tax,
            "agent_costdiff": run_agent_cost_diff,
@@ -13739,6 +13767,28 @@ MCP_TOOLS = [
                 "est_cost_tokens": {"type": "integer"},
                 "retry_after_seconds": {"type": "integer"},
                 "idempotent": {"type": "boolean"},
+            },
+        },
+    },
+    {
+        "name": "agent_failchan",
+        "description": (
+            "WHICH failure channel is this tools/call result actually "
+            "on? Paste the result: classifies jsonrpc_error (protocol) vs "
+            "tool_error (isError:true) vs silent_failure (isError absent/"
+            "false but the body reads as an error — the 44% omission class "
+            "that makes a model repeat a refund it cannot see failed) vs "
+            "malformed_envelope (bare string / content object) vs "
+            "empty_result vs clean_success. Lures the silent-failure as "
+            "a named field (lure:true). Static result only — never "
+            "fetches, never launches. Feeds /agent/retry-budget its "
+            "already-named class. Free."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["result"],
+            "properties": {
+                "result": {"type": "object"},
             },
         },
     },

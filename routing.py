@@ -284,6 +284,14 @@ TABLE = (
      "re tenter hachage identique plafonne budget tokens "
      "rationnel re-tentative reexperimentar veredito transcidente "
      "identico orcamento"),
+    ("agent_failchan", "/api/v1/agent/fail-channel", "checks",
+     "which failure channel is this tools/call result on: JSON-RPC "
+     "protocol error vs isError tool error vs the silent isError-"
+     "absent 44% omission (a false success the model trusts)",
+     "failure channel mcp result iserror silent omission jsonrpc "
+     "protocol tool error lure false success call result canal "
+     "echec resultat silencieux iserror absence promesse fausse "
+     "canal falha resultado silencioso iserror ausente promessa"),
     ("agent_mcpaudit", "/api/v1/agent/mcp-audit", "checks",
      "pasted MCP tools/list judged against named wire-shape "
      "rejection rules, before any client can silently drop it",

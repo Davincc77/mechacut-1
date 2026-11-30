@@ -1,0 +1,14 @@
+{
+  "name": "agent_failchan_jsonrpc_error",
+  "path": "/api/v1/agent/fail-channel",
+  "body": {
+    "result": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "error": {
+        "code": -32602,
+        "message": "Unknown tool: invalid_tool_name"
+      }
+    }
+  }
+}

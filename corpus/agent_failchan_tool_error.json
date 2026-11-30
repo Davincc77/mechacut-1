@@ -1,0 +1,15 @@
+{
+  "name": "agent_failchan_tool_error",
+  "path": "/api/v1/agent/fail-channel",
+  "body": {
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "missing required field 'amount'"
+        }
+      ],
+      "isError": true
+    }
+  }
+}

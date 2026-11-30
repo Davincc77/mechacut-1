@@ -1,0 +1,14 @@
+{
+  "name": "agent_failchan_silent_failure",
+  "path": "/api/v1/agent/fail-channel",
+  "body": {
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Database connection failed"
+        }
+      ]
+    }
+  }
+}
