@@ -8,6 +8,11 @@ resolves by name in the Hermes plugin catalog (tier community); the Git
 install was proven 23-11 — the desktop Plugins panel's "Install from Git"
 flow installed and activated the plugin, and the CLI lines below match
 `hermes plugins install`'s own grammar (catalog name, Git URL, or owner/repo).
+NUMBERS 01-12 ~20h: 234 transforms + 12 recipes, suite 2 753 passed 2 skipped
+(2 rouges pré-existants attribués : bundle114 artifact worktree latest.json gitignored,
+bundle90 drift registre sœur), pins 512, prod v1.77.0 — chacun lu live de
+/agent/manifest et /integrity.json, jamais de mémoire (bundle164 adds check_partial,
+silent-partial detector, adds 233 to 234).
 NUMBERS 26-11 20h40: 192 transforms + 9 recipes (bundle122 adds BOLETO as NEW
 GRAMMAR — a sixteenth scheme with per-DV verdicts — to the existing
 /id/checkdigit, transforms unchanged; bundle123 — stats_rate_ci — moved the
@@ -137,7 +142,7 @@ One install, two skills, **pure text** — nothing executes on your machine,
 no daemon, no MCP server required:
 
 - **mechacut** teaches your agent the surface of `mechacut.studio`:
-  **233 deterministic transforms + 9 named recipes — and growing** — rounding, money
+  **234 deterministic transforms + 12 named recipes — and growing** — rounding, money
   splits, dates, hashes, unit conversions, redaction, CSV, cron, QR, diff.
   Keyless, no signup, 30/min. `curl https://mechacut.studio/agent/manifest`
   lists all of them, today, in plain text. Every response carries its
@@ -297,7 +302,7 @@ Une installation, deux skills, **du texte pur** — rien ne s'exécute sur ta
 machine, pas de daemon, pas de serveur MCP obligatoire :
 
 - **mechacut** apprend à ton agent la surface de `mechacut.studio` :
-  **192 transformations déterministes + 9 recettes nommées — et ça grandit** — arrondis,
+  **234 transformations déterministes + 12 recettes nommées — et ça grandit** — arrondis,
   partages d'argent, dates, hashes, conversions, masquage, CSV, cron, QR,
   diff. Sans clé, sans inscription, 30/min. `curl
   https://mechacut.studio/agent/manifest` les liste toutes, aujourd'hui, en

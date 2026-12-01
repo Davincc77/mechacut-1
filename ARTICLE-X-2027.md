@@ -274,6 +274,16 @@ SHIPPÉ bundle123 (stats_rate_ci) pendant la vérification — prod 1.44.0, 190
 transforms, pins 443, suite 2 175, et les pages SERVIES 180 429 / 180 915 /
 180 999 : le PT est à UN OCTET du plafond. La vague de serrages FR+PT passe
 URGENTE, tâche zéro de tout lot à carte.)
+(t) 01-12 ~20h : 233→234 (check_partial, bundle164 — L'OBJET BIEN FORMÉ QUI A
+SILENCIEUSEMENT PERDU UN CHAMP : le résultat d'un outil peut réussir en apparence et
+pourtant avoir perdu un champ que le contrat attend ; le modèle l'accepte pour le tout
+et fabrique dessus (arXiv 2611.28341 : les données partielles poussent jusqu'à 38 % des
+fabrications confiantes ; ToolUniverse 2609.26836). Le gate rend complete/partial/empty,
+liste present/missing/extra par chemins pointés déclarés, zéro LLM, zéro réseau), prod
+1.76.0→1.77.0, suite 2 753, pins 509→512 adds-only, 12 recettes (la sœur a shippé
+provenance-report/biblio-verify/invoice-due pendant ma fenêtre). 2 rouges pré-existants
+ATTRIBUÉS jamais commités : bundle114 (artifact worktree latest.json gitignored) et
+bundle90 (drift registre sœur, accepted 6 vs 9 — son flip 679d2df n'a pas ré-ancré).
 
 ---
 
@@ -287,7 +297,7 @@ keeps building the second word.
 I know what the first word costs, because we priced it.
 
 [mechacut.studio](https://mechacut.studio) is a deterministic transform suite for
-agents: **233 transforms + 9 named chain recipes, and growing**, stateless, keyless at
+agents: **234 transforms + 12 named chain recipes, and growing**, stateless, keyless at
 30 requests/minute. Every response carries its own `sha256`. Every 400 carries the
 field, the expected format and an example — the error is the prompt that fixes the
 next call. And a surface we shipped this week, `/api/v1/router/apply`, takes a
@@ -347,7 +357,7 @@ construit le deuxième mot.
 Le premier mot, on sait ce qu'il coûte : on l'a chiffré.
 
 [mechacut.studio](https://mechacut.studio) est une suite de transforms
-déterministes pour agents : **233 transforms + 9 recettes-chaînes nommées, et ça grandit**,
+déterministes pour agents : **234 transforms + 12 recettes-chaînes nommées, et ça grandit**,
 sans état, 30 requêtes/minute sans clé. Chaque réponse porte son propre
 `sha256`. Chaque 400 porte le champ, le format attendu et un exemple —
 l'erreur est le prompt qui répare l'appel suivant. Et une surface sortie cette
