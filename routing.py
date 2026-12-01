@@ -1137,6 +1137,10 @@ TABLE = (
      "one call: line items + VAT -> exact invoice + amount words + due",
      "invoice bill facture prepare totals vat amount words due date "
      "préparer facture client note de frais nota fiscal"),
+    ("recipe_invoice_due", "/api/v1/recipe/invoice-due", "numbers",
+     "one call: invoice amounts + the real due date under jurisdiction",
+     "invoice due date payment echeance facture net jurisdiction "
+     "deadline statutory roll weekend bgb échéance délai paiement"),
     ("recipe_facts", "/api/v1/recipe/facts", "extract",
      "one call: messy text -> sorted money/percent/date/url inventory + total",
      "extract all numbers dates amounts urls emails from text inventory "
@@ -1147,6 +1151,16 @@ TABLE = (
      "one call: cron + start -> occurrences + ready ICS",
      "appointment calendar schedule meeting slots planifier rendez-vous "
      "agenda programação agendar"),
+    ("recipe_provenance_report", "/api/v1/recipe/provenance-report", "extract",
+     "one call: sniff true file type from magic bytes -> if PDF, read its "
+     "producer/dates — provenance, never authorship",
+     "file type identify magic bytes signature mime pdf provenance producer "
+     "created modified metadata audit document header sniff type de fichier "
+     "signature provenca tipo arquivo assinatura procedencia"),
+    ("recipe_biblio_verify", "/api/v1/recipe/biblio-verify", "extract",
+     "one call: raw bibliography -> parsed DOIs + existence flags",
+     "bibliography references doi parse verify existence check citation "
+     "biblio références vérifier existence identifiant citação conferir"),
     ("text_decode", "/api/v1/text/decode", "text",
      "mojibake -> utf-8, only provable fixes",
      "encoding garbled mojibake cafÃ utf8 latin1 broken accents "

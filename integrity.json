@@ -5986,6 +5986,15 @@
   },
   {
    "body": {
+    "blob": "JVBERi0xLjQK"
+   },
+   "name": "recipe_provenance_report_pdf_header",
+   "path": "/api/v1/recipe/provenance-report",
+   "sha256": "b66110b13cf12ee25f617cfa19be95d7acaf96c55f4461a82b600fa74754a232",
+   "status": 200
+  },
+  {
+   "body": {
     "count": 3,
     "cron": "0 10 * * 1",
     "duration_minutes": 45,

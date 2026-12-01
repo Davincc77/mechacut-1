@@ -2096,10 +2096,16 @@ PURPOSES = {  # catalogue FR/PT — traduits 24-11 par trois enfants,
             "un outil sur N payloads en un seul appel",
         "recipe_invoice":
             "un appel : lignes + TVA → facture exacte + montant en lettres + échéance",
+        "recipe_invoice_due":
+            "un appel : montants de la facture + l'échéance réelle par juridiction (week-end roulé par la loi)",
         "recipe_facts":
             "un appel : texte en désordre → inventaire trié money/percent/date/url + total",
         "recipe_schedule":
             "un appel : cron + départ → occurrences + ICS prêt",
+        "recipe_provenance_report":
+            "un appel : type réel par les octets magiques → si PDF, producteur/dates lus — provenance, jamais auteur",
+        "recipe_biblio_verify":
+            "un appel : biblio brute → DOI parsés + drapeaux d'existence",
         "text_decode":
             "mojibake → utf-8, seules les corrections prouvables",
         "num_human":
@@ -2544,10 +2550,16 @@ PURPOSES = {  # catalogue FR/PT — traduits 24-11 par trois enfants,
             "uma ferramenta sobre N payloads em uma única chamada",
         "recipe_invoice":
             "uma chamada: itens + IVA → fatura exata + valor por extenso + vencimento",
+        "recipe_invoice_due":
+            "uma chamada: valores da fatura + vencimento real por jurisdição (fim de semana rolado pela lei)",
         "recipe_facts":
             "uma chamada: texto bagunçado → inventário ordenado de money/percent/date/url + total",
         "recipe_schedule":
             "uma chamada: cron + início → ocorrências + ICS pronto",
+        "recipe_provenance_report":
+            "uma chamada: tipo real pelos bytes mágicos → se PDF, produtor/datas lidos — proveniência, nunca autoria",
+        "recipe_biblio_verify":
+            "uma chamada: bibliografia bruta → DOIs interpretados + verificações",
         "text_decode":
             "mojibake → utf-8, só correções comprováveis",
         "num_human":

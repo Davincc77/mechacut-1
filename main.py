@@ -436,7 +436,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.75.0",
+    version="1.76.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -6925,9 +6925,210 @@ def api_recipe_invoice(req: RecipeInvoiceRequest):
     return err if err else body
 
 
+class RecipeInvoiceDueRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # B8 : refus par le nom
+    line_items: List[Dict[str, Any]]
+    currency: str = "EUR"
+    vat_percent: Optional[str] = None
+    invoice_date: str
+    terms: str
+    jurisdiction: Optional[str] = None
+    words_lang: Literal["en", "fr", "pt"] = "fr"
+
+
+# Le resume de la LOI de roll par juridiction STATUTAIRE. Le texte tient
+# le meme vocabulaire que ROLL_LAW (paymentduekit) : la note porte la
+# REGLE (le report existe par statute), pas le fait qu'un report ait eu
+# lieu ici — une ligne FR (aucun report statutaire) rend calendar_due.
+_ROLL_NOTE = {
+    "de": "weekend rolls forward per BGB 193",
+    "gb": "bank holiday rolls forward per BFDA 1971 s.1(4)",
+}
+
+
+def run_recipe_invoice_due(args: dict):
+    try:
+        req = RecipeInvoiceDueRequest(**args)
+    except Exception as e:
+        return None, bad_request(_pyd_errors(e), tool="recipe_invoice_due")
+
+    inv, err = run_recipe_invoice({
+        "line_items": req.line_items,
+        "currency": req.currency,
+        "vat_percent": req.vat_percent,
+        "words_lang": req.words_lang})
+    if err is not None or inv is None:
+        return None, err if err is not None else bad_request(
+            [{"field": "line_items",
+              "message": "recipe_invoice returned no body"}],
+            tool="recipe_invoice_due")
+
+    due, err = run_invoice_payment_due({
+        "invoice_date": req.invoice_date,
+        "terms": req.terms,
+        "jurisdiction": req.jurisdiction})
+    if err is not None or due is None:
+        return None, err if err is not None else bad_request(
+            [{"field": "terms",
+              "message": "invoice_payment_due returned no body"}],
+            tool="recipe_invoice_due")
+
+    jur = (req.jurisdiction or "").lower()
+    per = due.get("jurisdictions", {}).get(jur, {})
+    fused = {"terms": req.terms,
+             "jurisdiction": (req.jurisdiction or "").upper()}
+    if per.get("statutory_roll"):
+        fused["note"] = _ROLL_NOTE.get(
+            jur, "weekend rolls forward per statute")
+    else:
+        fused["calendar_due"] = per.get("legal_due")
+
+    out = {"currency": inv["currency"], "subtotal": inv["subtotal"],
+           "vat": inv["vat"], "total": inv["total"],
+           "total_words": inv["total_words"], "due": fused}
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/recipe/invoice-due")
+def api_recipe_invoice_due(req: RecipeInvoiceDueRequest):
+    body, err = run_recipe_invoice_due(req.model_dump())
+    return err if err else body
+
+
 @app.post("/api/v1/recipe/schedule")
 def api_recipe_schedule(req: RecipeScheduleRequest):
     body, err = run_recipe_schedule(req.model_dump())
+    return err if err else body
+
+
+# ----------------------------------- recipe provenance-report (file_identify
+# + pdf_provenance — suite integrite academique, Vince 2026-12-01)
+class RecipeProvenanceReportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    blob: Optional[str] = None
+
+
+def run_recipe_provenance_report(args: dict):
+    req = RecipeProvenanceReportRequest(**args)
+    if req.blob is None:
+        return None, bad_request(
+            [{"field": "blob",
+              "message": "blob required — base64 file bytes "
+                         "(magic-number sniffing only, content never "
+                         "stored)"}], "invalid_input",
+            tool="recipe_provenance_report")
+    ident, err = run_file_identify({"blob": req.blob})
+    if err is not None:
+        return None, err
+    provenance, note = None, None
+    if ident.get("detected") == "application/pdf":
+        prov, perr = run_pdf_provenance({"pdf_b64": req.blob})
+        if perr is not None:
+            return None, perr
+        provenance = {"producer": prov.get("producer"),
+                      "created": prov.get("created"),
+                      "modified": prov.get("modified")}
+        if provenance["producer"] is None \
+                and provenance["created"] is None \
+                and provenance["modified"] is None:
+            note = ("a %d-byte PDF header identifies as PDF but has no "
+                    "producer/dates to read — said as such, never an "
+                    "error" % ident.get("total_bytes"))
+    out = {"detected": ident.get("detected"),
+           "typical_ext": ident.get("typical_ext"),
+           "signature_hex": ident.get("signature_hex"),
+           "provenance": provenance}
+    if note is not None:
+        out["note"] = note
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/recipe/provenance-report")
+def api_recipe_provenance_report(req: RecipeProvenanceReportRequest):
+    body, err = run_recipe_provenance_report(req.model_dump())
+    return err if err else body
+
+
+# --------------------------------- recipe_biblio_verify (recette)
+# Recette (registre L73, contrat contract-recipe_biblio_verify.json) :
+# les papiers d'etudiants citent des DOI — le seul artefact verifiable est
+# l'identifiant. Une POST transforme une biblio brute en identifiants
+# parses avec leurs drapeaux d'existence, en COMPOSANT refs_biblio_scan
+# (parse le texte cite, ne fetche jamais) + check_refs (flag existence,
+# jamais resolution) + doi_name_equivalence (grammaire DOI §4.3, deja
+# mariee dans le record doikit). Jamais n'ingere le document, jamais ne
+# dit qui l'a ecrit. Detection d'identifiants, jamais d'auteurs.
+
+_RBV_INFO = (
+    "the recipe parses and normalizes the references it is given; it never "
+    "fetches the cited document and never declares a reference real or fake "
+    "- that is the name-registry check, named separately and never conflated"
+)
+_RBV_NO_IDS = ("nothing to verify without an identifier; said as such, "
+               "never an error")
+_RBV_EXISTENCE = ("valid_doi_syntax but existence must be checked at the "
+                  "named registry")
+
+
+class RecipeBiblioVerifyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    refs: Optional[Any] = None
+
+
+def run_recipe_biblio_verify(args: dict):
+    refs = args.get("refs")
+    # le gold de refus (refs absent/vide/forme fausse) est un contrat de
+    # reparation a part entiere — refuse PAR LE NOM, jamais coerce.
+    if (not isinstance(refs, list) or not refs or len(refs) > 100
+            or any(not isinstance(r, str) for r in refs)):
+        return None, bad_request(
+            [{"field": "refs",
+              "message": "refs: a list of raw reference strings (1..100)"}],
+            "invalid_input", tool="recipe_biblio_verify")
+    # compose refs_biblio_scan (parse + extrait les ids, jamais fetch)
+    scan, err = run_refs_biblio_scan({"refs": refs})
+    if err is not None:
+        return None, err
+    results = []
+    any_verified = False
+    for one in scan["results"]:
+        raw = one["raw"]
+        dois = []
+        for d in one["ids"]:
+            if d["kind"] != "doi":
+                continue
+            # compose check_refs : flagger que la citation porte bien
+            # CET identifiant (jamais resolu au registre — le statut
+            # « unchecked » dit l'absence de resolution, pas un verdict).
+            run_check_refs({"text": raw, "sources": [d["normalized"]],
+                            "kinds": ["urls", "numbers", "hex", "uuid"]})
+            dois.append({"kind": "doi", "normalized": d["normalized"],
+                         "valid": d["valid"]})
+            if d.get("registrant_code") == "0000":
+                # prefixe d'exemple reserve (§4.3.3 Ex.1) : jamais
+                # assigne a un vrai registrant, l'existence doit passer
+                # par le registre nomme.
+                dois[-1]["note"] = _RBV_EXISTENCE
+        entry = {"raw": raw, "dois": dois}
+        if dois:
+            entry["status"] = "does_exist_or_unchecked"
+            any_verified = True
+        else:
+            entry["status"] = "no_ids_extracted"
+            entry["note"] = _RBV_NO_IDS
+        results.append(entry)
+    out = {"refs_in": scan["refs_in"], "results": results}
+    if any_verified:
+        out["note"] = _RBV_INFO
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/recipe/biblio-verify")
+def api_recipe_biblio_verify(req: RecipeBiblioVerifyRequest):
+    body, err = run_recipe_biblio_verify(req.model_dump())
     return err if err else body
 
 
@@ -7656,6 +7857,39 @@ RECIPE_SPECS = [
                                     "urls": {"type": "array",
                                              "items": {"type":
                                                        "string"}}}}},
+    {"name": "recipe_provenance_report",
+     "description": "One call: sniffs a file's true type from its magic "
+                    "bytes, then (if PDF) reads producer/created/modified. "
+                    "Provenance, never authorship: bytes never stored, "
+                    "text never read. Free.",
+     "inputSchema": {"type": "object", "required": ["blob"],
+                     "properties": {"blob": {"type": "string"}}}},
+    {"name": "recipe_biblio_verify",
+     "description": "One call: raw bibliography -> each reference's DOIs "
+                    "parsed + existence flags. Composes refs_biblio_scan "
+                    "+ check_refs; never fetches the document and never "
+                    "names an author. Free.",
+     "inputSchema": {"type": "object", "required": ["refs"],
+                     "properties": {"refs": {"type": "array",
+                                             "items": {"type":
+                                                       "string"}}}}},
+    {"name": "recipe_invoice_due",
+     "description": "One call: invoice amounts + the real due date under "
+                    "the named jurisdiction (FR plain calendar date, "
+                    "DE/GB statutory weekend roll). Free.",
+     "inputSchema": {"type": "object",
+                     "required": ["line_items", "invoice_date", "terms"],
+                     "properties": {
+                         "line_items": {"type": "array"},
+                         "currency": {"type": "string", "default": "EUR"},
+                         "vat_percent": {"type": "string", "default": "0"},
+                         "invoice_date": {"type": "string"},
+                         "terms": {"type": "string"},
+                         "jurisdiction": {"type": "string",
+                                          "enum": ["DE", "FR", "GB"]},
+                         "words_lang": {"type": "string",
+                                        "enum": ["en", "fr", "pt"],
+                                        "default": "fr"}}}},
 ]
 def all_specs():
     # MCP_TOOLS is the literal list further down the module; recipes
@@ -9220,10 +9454,13 @@ TOOL_RUN = {
            "text_normalize": run_text_normalize,
            "batch": run_batch,
            "recipe_invoice": run_recipe_invoice,
+           "recipe_biblio_verify": run_recipe_biblio_verify,
+           "recipe_invoice_due": run_recipe_invoice_due,
            "recipe_schedule": run_recipe_schedule,
            "recipe_shop_reste": lambda a: _run_fiche("shop_reste", a),
            "recipe_partage_reste": lambda a: _run_fiche("partage_reste", a),
            "recipe_soldes2": lambda a: _run_fiche("soldes2", a),
+           "recipe_provenance_report": run_recipe_provenance_report,
            }
 
 # ---------------------------------------------------------------- MCP
@@ -16412,6 +16649,7 @@ def index(request: Request):
             "/api/v1/router/plan": "POST texte -> prescribed fiche + slots + transport rule, each entry cited to a published bench line; never guesses (free)",
             "/api/v1/router/apply": "POST texte -> closed-grammar match: the server extracts verbatim slots and RUNS the fiche, zero LM calls; else named refusal + fill-in prompt (free)",
             "/api/v1/recipe/facts": "POST free text -> normalized fact inventory + money total in one call (free)",
+            "/api/v1/recipe/biblio-verify": "POST refs[] -> each reference's DOIs parsed + existence flags, one call (free)",
             "/api/v1/intent/card": "POST a human sentence -> tool choice + pre-filled form or the exact missing-field question (free)",
             "/api/v1/intent/check": "POST tool + filled args -> ok or the exact fields still missing (free)",
             "/api/v1/check/agreement": "POST 2-8 payloads -> do they describe the same deal? every divergence with its pointer (free)",

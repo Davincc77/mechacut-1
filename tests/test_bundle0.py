@@ -86,7 +86,7 @@ def test_skill_packs_partition_the_suite():
         ls = body.rstrip("\n").split("\n")
         assert ls[-1] == "# sha256=" + _sha("\n".join(ls[:-1]))
         seen += body.count("\n## ")
-    assert seen == len(routing.TABLE) == 242  # +agent_toolcallboundary bundle161  # +rounded bundle160_hermes  # +agent_failchan bundle158 ; +trio bundle157_hermes  # +display_eei_eu bundle153_hermes   # +energy_class_eu bundle152_hermes ; +kitchen_density bundle151 ; +warc_payload_digest +swhid_compute bundle150_hermes (identity) +euro_legacy_convert (numbers) ; +semver_satisfies bundle148_hermes ; +money_split_basket bundle148_hermes ; +refs_biblio_scan +foia_sheet_audit bundle147_hermes ; +doi_name_equivalence +xbrl_decimals_calc_consistency +erc20_raw_units bundle146_hermes ; +astro_precess_equatorial +units_freq_wavelength +bigear_snr_decode bundle145_hermes ; +geodesic_wgs84_inverse +horizon_hidden_height +shadow_length_sun_elevation bundle137_hermes ; +easter_computus +maya_long_count bundle133_hermes ; +spdx_expression +cvss_base_score bundle136_hermes ; +pep440_sort +date_julian_gregorian bundle135_hermes ; +stats_chi2 +benford_digit_test bundle134_hermes ; +date_edtf_interval +date_interval_within +marc008_date_range bundle132_hermes ; +text_claimsweep bundle127_hermes ; +text_mojibake bundle125_hermes ; +pdf_provenance bundle124_hermes ; +stats_rate_ci bundle123 ; +money_payscale bundle120 ; +agent_resultcliff bundle116 ; +money_settle bundle115 ; +json_bigint bundle114 ; +agent_mclistcomplete->agent_mcplist bundle113 ; +invoice_payment_due bundle112 ; +agent_tooloverlap bundle111 ; +shop_soldes_lu bundle110 ; +shop_withdrawal bundle107 ; +agent_tooltrim bundle106 ; +agent_costdiff bundle104 ; +shop_soldes_window bundle103 ; 185 avec shop_gift_voucher bundle102 ; 184 avec agent_contexttax bundle101 ; 183 avec money_keep_records_uk bundle100 ; 182 avec shop_legal_guarantee bundle99 ; 181 avec agent_mcpsurface bundle97
+    assert seen == len(routing.TABLE) == 245  # +recipe_provenance_report +recipe_biblio_verify +recipe_invoice_due ; +agent_toolcallboundary bundle161
     # (23-11 bundle96) ; était 179 avec agent_mcpaudit (bundle92)
 
 
@@ -187,10 +187,12 @@ def test_recipe_clean_json_pipeline():
 def test_recipes_registry():
     r = client.get("/api/v1/recipes")
     b = r.json()
-    assert sorted(b["recipes"]) == ["clean-json", "clean-table",
+    assert sorted(b["recipes"]) == ["biblio-verify", "clean-json",
+                                       "clean-table",
                                        "data-trio", "facts", "invoice",
-                                       "partage-reste", "schedule",
-                                       "shop-reste", "soldes2"]
+                                       "invoice-due", "partage-reste",
+                                       "provenance-report",
+                                       "schedule", "shop-reste", "soldes2"]
     # le registre vendait 4 lignes alors que le manifest promet 9 recettes
     # depuis des bundles — la liste est désormais DÉRIVÉE de RECIPE_SPECS,
     # plus de main.py énuméré à la main (consigné bundle86, 24-11)
