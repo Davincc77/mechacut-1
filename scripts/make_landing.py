@@ -115,6 +115,7 @@ TR =   {
   'nav.numbers': 'Proof',
   'nav.vision': 'Vision',
   'nav.api': 'Contract',
+  'nav.calculator': 'Calculator',
   'pill': 'v{ver} · {n_tools} transforms · {n_recipes} recipes',
   'hero1': 'Meaning is learned.',
   'hero.why': '<strong>Why determinism?</strong> Because a right answer that changes on every run is not an answer — it is a dice roll. A machine that returns the same bytes for the same question makes agents auditable: every response carries its checksum, every error names the offending field, and what you test in the morning is what you ship at night.',
@@ -364,6 +365,7 @@ TR =   {
   'nav.numbers': 'Preuves',
   'nav.vision': 'Vision',
   'nav.api': 'Contrat',
+  'nav.calculator': 'Calculatrice',
   'pill': 'v{ver} · {n_tools} transformations · {n_recipes} recettes',
   'hero1': "Le sens s'apprend.",
   'hero.why': "<strong>Pourquoi le déterminisme ?</strong> Une réponse juste qui change à chaque exécution EST un dé. Même question, mêmes octets : l'agent devient auditable — chaque réponse porte son empreinte, chaque erreur nomme le champ. Testé le matin, vendu le soir.",
@@ -614,6 +616,7 @@ TR =   {
   'nav.numbers': 'Provas',
   'nav.vision': 'Visão',
   'nav.api': 'Contrato',
+  'nav.calculator': 'Calculadora',
   'pill': 'v{ver} · {n_tools} transformações · {n_recipes} receitas',
   'hero1': 'Significado se aprende.',
   'hero.why': '<strong>Por que determinismo?</strong> Porque uma resposta certa que muda a cada execução não é resposta — é um dado lançado. Mesma pergunta, mesmos bytes tornam agentes auditáveis: cada resposta traz sua impressão, cada erro nomeia o campo, e o que você testa de manhã é o que entrega à noite.',
@@ -1125,6 +1128,7 @@ TEMPLATE = """<!DOCTYPE html>
       <a href="#build">{{nav.build}}</a>
       <a href="#vision">{{nav.vision}}</a>
       <a href="#contract">{{nav.api}}</a>
+      <a href="/calculator">{{nav.calculator}}</a>
       <a href="/agent/manifest">manifest</a>
       <a class="lang{{cur.en}}" href="?lang=en">EN</a>
       <a class="lang{{cur.fr}}" href="?lang=fr">FR</a>
