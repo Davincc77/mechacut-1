@@ -16800,6 +16800,16 @@ def tools_page(request: Request):
     return {"catalogue": "/agent/manifest", "tools_root": "/"}
 
 
+@app.get("/calculator", response_class=HTMLResponse)
+def calculator_page():
+    # la calculatrice humaine : un seul HTML auto-contenu ; le calcul exact
+    # partage LE MÊME endpoint /api/v1/mecha/scientific-calc que les agents.
+    path = Path(__file__).parent / "static" / "calculator.html"
+    if not path.exists():
+        return HTMLResponse("<h1>calculator not found</h1>", status_code=404)
+    return HTMLResponse(path.read_text())
+
+
 @app.get("/SKILL.md", response_class=PlainTextResponse)
 def skill_md():
     return (Path(__file__).parent / "SKILL.md").read_text()

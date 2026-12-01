@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mechacalculator — calculatrice exacte</title>
+<style>
+  :root {
+    --bg: #0f1115; --bg2: #171a20; --panel: #1c2027; --key: #232833;
+    --key2: #2b3240; --txt: #e8ebf0; --muted: #8b93a3; --accent: #4f8cff;
+    --accent2: #6aa2ff; --dang: #ff6b6b; --ok: #4ec27a; --border: #2b3240;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--txt); min-height: 100vh;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .calc {
+    width: 100%; max-width: 380px; background: var(--bg2);
+    border: 1px solid var(--border); border-radius: 18px;
+    padding: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 4px 12px;
+  }
+  .head .brand { font-weight: 600; font-size: 14px; letter-spacing: .2px; }
+  .head .brand small { display: block; color: var(--muted); font-weight: 400; font-size: 11px; }
+  .mode-btn {
+    background: var(--key); border: 1px solid var(--border); color: var(--txt);
+    padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 12px;
+    font-weight: 500; transition: all .15s;
+  }
+  .mode-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .screen {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; margin-bottom: 14px; min-height: 96px;
+  }
+  .screen .expr { color: var(--muted); font-size: 14px; min-height: 20px; word-break: break-all; }
+  .screen .result { font-size: 28px; font-weight: 600; margin-top: 4px; word-break: break-all; line-height: 1.2; }
+  .screen .result.err { color: var(--dang); font-size: 16px; }
+  .screen .decimal { color: var(--muted); font-size: 13px; margin-top: 2px; word-break: break-all; }
+  .screen .badge { display: inline-block; font-size: 10px; color: var(--muted); border: 1px solid var(--border); border-radius: 5px; padding: 1px 6px; margin-top: 6px; }
+  .sci { display: none; gap: 8px; margin-bottom: 8px; }
+  .sci.show { display: grid; grid-template-columns: repeat(5, 1fr); }
+  .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  button.key {
+    background: var(--key); border: 1px solid var(--border); color: var(--txt);
+    padding: 15px 0; border-radius: 10px; font-size: 17px; cursor: pointer;
+    transition: all .1s; user-select: none;
+  }
+  button.key:hover { background: var(--key2); }
+  button.key:active { transform: scale(.96); }
+  button.key.op { color: var(--accent2); font-weight: 600; }
+  button.key.eq { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  button.key.eq:hover { background: var(--accent2); }
+  button.key.fn { font-size: 13px; color: var(--ok); }
+  button.key.clr { color: var(--dang); }
+  .hist { margin-top: 12px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); padding-top: 10px; }
+  .hist div { margin: 2px 0; word-break: break-all; cursor: pointer; }
+  .hist div:hover { color: var(--txt); }
+  a.foot { display: block; text-align: center; margin-top: 10px; font-size: 11px; color: var(--muted); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="calc">
+  <div class="head">
+    <div class="brand">Mechacalculator <small>calculs exacts — mechacut</small></div>
+    <button class="mode-btn" id="modeBtn" onclick="toggleSci()">scientifique</button>
+  </div>
+
+  <div class="screen">
+    <div class="expr" id="expr">&nbsp;</div>
+    <div class="result" id="result">&nbsp;</div>
+    <div class="decimal" id="decimal"></div>
+    <div class="badge" id="badge"></div>
+  </div>
+
+  <!-- rangée scientifique (masquée par défaut) -->
+  <div class="sci" id="sci">
+    <button class="key fn" onclick="fn('sin(')">sin</button>
+    <button class="key fn" onclick="fn('cos(')">cos</button>
+    <button class="key fn" onclick="fn('tan(')">tan</button>
+    <button class="key fn" onclick="fn('sqrt(')">√</button>
+    <button class="key fn" onclick="fn('^')">xʸ</button>
+    <button class="key fn" onclick="fn('log(')">log</button>
+    <button class="key fn" onclick="fn('ln(')">ln</button>
+    <button class="key fn" onclick="fn('pi')">π</button>
+    <button class="key fn" onclick="fn('e')">e</button>
+    <button class="key fn" onclick="fn('deg')">deg</button>
+    <button class="key fn" onclick="fn('gcd(')">gcd</button>
+    <button class="key fn" onclick="fn('det([[')">det</button>
+    <button class="key fn" onclick="fn('solve(')">solve</button>
+    <button class="key fn" onclick="fn('1/(')">1/x</button>
+    <button class="key fn" onclick="fn(')^')">)ʸ</button>
+  </div>
+
+  <div class="keys">
+    <button class="key clr" onclick="clearAll()">C</button>
+    <button class="key" onclick="del()">DEL</button>
+    <button class="key op" onclick="fn('%')">%</button>
+    <button class="key op" onclick="fn(' / ')">÷</button>
+
+    <button class="key" onclick="fn('7')">7</button>
+    <button class="key" onclick="fn('8')">8</button>
+    <button class="key" onclick="fn('9')">9</button>
+    <button class="key op" onclick="fn(' * ')">×</button>
+
+    <button class="key" onclick="fn('4')">4</button>
+    <button class="key" onclick="fn('5')">5</button>
+    <button class="key" onclick="fn('6')">6</button>
+    <button class="key op" onclick="fn(' - ')">−</button>
+
+    <button class="key" onclick="fn('1')">1</button>
+    <button class="key" onclick="fn('2')">2</button>
+    <button class="key" onclick="fn('3')">3</button>
+    <button class="key op" onclick="fn(' + ')">+</button>
+
+    <button class="key" onclick="fn('0')">0</button>
+    <button class="key" onclick="fn('.')">.</button>
+    <button class="key" onclick="fn('(')">(</button>
+    <button class="key" onclick="fn(')')">)</button>
+
+    <button class="key eq" style="grid-column: span 4" onclick="compute()">=</button>
+  </div>
+
+  <div class="hist" id="hist"></div>
+  <a class="foot" href="/agent/manifest" target="_blank">mechacut.studio · calculs exacts, rien stocké</a>
+</div>
+
+<script>
+  let expr = "";
+  let hist = [];
+
+  function fn(s) {
+    expr += s;
+    renderExpr();
+  }
+  function del() {
+    expr = expr.slice(0, -1);
+    renderExpr();
+  }
+  function clearAll() {
+    expr = "";
+    renderExpr();
+    document.getElementById("result").innerHTML = "&nbsp;";
+    document.getElementById("decimal").textContent = "";
+    document.getElementById("badge").textContent = "";
+    document.getElementById("result").className = "result";
+  }
+  function renderExpr() {
+    const el = document.getElementById("expr");
+    el.textContent = expr || "\u00a0";
+  }
+  function toggleSci() {
+    const sci = document.getElementById("sci");
+    const btn = document.getElementById("modeBtn");
+    sci.classList.toggle("show");
+    btn.classList.toggle("on");
+    btn.textContent = sci.classList.contains("show") ? "simple" : "scientifique";
+  }
+
+  // raccourcis clavier
+  document.addEventListener("keydown", function(e) {
+    const k = e.key;
+    if (/^[0-9]$/.test(k)) { fn(k); e.preventDefault(); }
+    else if (k === ".") { fn("."); e.preventDefault(); }
+    else if (k === "+") { fn(" + "); e.preventDefault(); }
+    else if (k === "-") { fn(" - "); e.preventDefault(); }
+    else if (k === "*") { fn(" * "); e.preventDefault(); }
+    else if (k === "/") { fn(" / "); e.preventDefault(); }
+    else if (k === "(") { fn("("); e.preventDefault(); }
+    else if (k === ")") { fn(")"); e.preventDefault(); }
+    else if (k === "Enter" || k === "=") { compute(); e.preventDefault(); }
+    else if (k === "Backspace") { del(); e.preventDefault(); }
+    else if (k === "Escape") { clearAll(); e.preventDefault(); }
+  });
+
+  async function compute() {
+    const subject = expr.trim();
+    if (!subject) return;
+    const resEl = document.getElementById("result");
+    const decEl = document.getElementById("decimal");
+    const badgeEl = document.getElementById("badge");
+    // normaliser les symboles d'affichage vers l'expression compréhensible
+    let body = subject.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
+    try {
+      const r = await fetch("/api/v1/mecha/scientific-calc", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expr: body })
+      });
+      const j = await r.json();
+      if (r.ok && !j.error) {
+        resEl.className = "result";
+        resEl.textContent = j.value;
+        decEl.textContent = j.decimal && j.decimal !== j.value ? "≈ " + j.decimal : "";
+        badgeEl.textContent = (j.kind || "") + (j.exact === false ? " · approximatif" : " · exact");
+        pushHist(subject + " = " + j.value);
+      } else {
+        resEl.className = "result err";
+        const msg = j.errors && j.errors[0] ? j.errors[0].message : (j.error || "erreur");
+        resEl.textContent = shortErr(msg);
+        decEl.textContent = "";
+        badgeEl.textContent = "";
+      }
+    } catch (e) {
+      resEl.className = "result err";
+      resEl.textContent = "réseau / service indisponible";
+    }
+  }
+
+  function shortErr(m) {
+    // retire le préfixe redondant, garde le nom du refus
+    const s = String(m).replace(/^mecha_scientific_calc:\s*/, "");
+    const map = { parse_error: "expression invalide", division_by_zero: "division par zéro",
+                  domain_error: "hors domaine", check_failed: "vérification échouée" };
+    for (const [k, v] of Object.entries(map)) {
+      if (s.includes(k)) return v;
+    }
+    return s;
+  }
+
+  function pushHist(line) {
+    hist.unshift(line);
+    if (hist.length > 6) hist.pop();
+    const h = document.getElementById("hist");
+    h.innerHTML = hist.map(x => "<div onclick=\"reuse('" + x.replace(/'/g, "\\'") + "')\">" + escapeHtml(x) + "</div>").join("");
+  }
+  function escapeHtml(s) { return s.replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c])); }
+  function reuse(line) {
+    expr = line.split(" = ")[0];
+    renderExpr();
+    compute();
+  }
+</script>
+</body>
+</html>
