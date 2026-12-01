@@ -250,6 +250,7 @@ import moneykit
 import formatkit
 import discountkit
 import calckit
+import mecha_scientific
 import scalekit
 import digitkit
 import formulakit
@@ -437,7 +438,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.77.0",
+    version="1.78.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -3633,6 +3634,35 @@ def run_calc(args: dict):
 @app.post("/api/v1/math/calc")
 def api_calc(req: CalcRequest):
     body, err = run_calc(req.dict())
+    return err if err else body
+
+
+class SciCalcRequest(BaseModel):
+    expr: str
+    complex_mode: Optional[bool] = False
+    decimal_places: Optional[int] = 20
+
+
+def run_mecha_scientific_calc(args: dict):
+    try:
+        out = mecha_scientific.mechacalculator(
+            expr=args.get("expr"),
+            complex_mode=bool(args.get("complex_mode")),
+            decimal_places=args.get("decimal_places") or 20)
+    except (ValueError, SyntaxError, TypeError) as e:
+        return None, bad_request([{"field": "expr",
+                                   "message": "mecha_scientific_calc: %s" % e}])
+    if isinstance(out, dict) and "error" in out:
+        return None, bad_request([{"field": "expr",
+                                   "message": "mecha_scientific_calc: %s (%s)"
+                                   % (out["error"], out.get("message", ""))}])
+    out["sha256"] = canon(out)
+    return out, None
+
+
+@app.post("/api/v1/mecha/scientific-calc")
+def api_mecha_scientific_calc(req: SciCalcRequest):
+    body, err = run_mecha_scientific_calc(req.model_dump())
     return err if err else body
 
 
@@ -9282,6 +9312,7 @@ TOOL_RUN = {
            "file_encoding": run_file_encoding,
            "integrity_verify": run_verify,
            "math_calc": run_calc,
+           "mecha_scientific_calc": run_mecha_scientific_calc,
            "money_discount": run_discount,
            "table_sql_dump": run_sql_dump,
            "table_scale": run_table_scale,
@@ -10345,6 +10376,30 @@ MCP_TOOLS = [
         "inputSchema": {"type": "object", "properties": {
             "expr": {"type": "string"},
             "digits": {"type": "integer", "minimum": 0, "maximum": 30}},
+            "required": ["expr"]}},
+    {
+        "name": "mecha_scientific_calc",
+        "description": "The agent's scientific calculator — the ENGINEERING and "
+                       "FINANCE tier the closed math_calc deliberately omits. "
+                       "Exact symbolic results, never a bare float: sin/cos/tan "
+                       "+ inverses (degrees OR radians), hyperbolic + inverses, "
+                       "log/exp, complex (a+bi in complex_mode; sqrt(-1) refused "
+                       "by name in real mode), matrices (det/inv/transpose/rref/"
+                       "eigenvals), solve/roots for equations, combinatorics "
+                       "(gcd/lcm/factorial/binomial), base-n (hex/bin/oct/"
+                       "tobase/frombase), statistics (mean/median/stdev), finance "
+                       "TVM (fv/pv/pmt/nper/rate/npv/irr/amort), CODATA "
+                       "constants. Rational results stay irreducible fractions "
+                       "(0.1+0.2 = 3/10); irrationals stay symbolic (sqrt(2), "
+                       "not 1.414...), with decimal marked 'approximation'. "
+                       "Every answer carries kind, exact flag and sha256. An AST "
+                       "whitelist blocks code injection (__import__, open, eval, "
+                       "os.system) before any evaluation — a name outside the "
+                       "closed set is refused, never executed. Free.",
+        "inputSchema": {"type": "object", "properties": {
+            "expr": {"type": "string"},
+            "complex_mode": {"type": "boolean", "default": False},
+            "decimal_places": {"type": "integer", "default": 20}},
             "required": ["expr"]}},
     {
         "name": "money_discount",

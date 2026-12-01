@@ -516,6 +516,13 @@ TABLE = (
      "calc calcul math arithmetic multiply divide percentage fraction "
      "exact decimal virgule calculer multiplier calculadora conta "
      "regra de trois pourcentage"),
+    ("mecha_scientific_calc", "/api/v1/mecha/scientific-calc", "numbers",
+     "agent scientific calculator: exact trig/matrices/equations/TVM, "
+     "named refusals, AST code-injection barrier — never a bare float",
+     "scientific calc trig sin cos tan matrix determinant inverse solve "
+     "equation finance tvm npv irr amortize hyperbolic complex stat hex "
+     "bin oct base-n combinatorics gcd lcm factorial constant codata "
+     "scientifique trigonometrie matrice equation"),
     ("money_discount", "/api/v1/money/discount", "numbers",
      "chained discounts as exact factors — 30%+20% is 44% not 50%, order "
      "of steps compared, formula returned",

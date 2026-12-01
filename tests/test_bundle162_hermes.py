@@ -112,5 +112,6 @@ def test_t6_zero_octet_de_manifest():
     # entree TABLE, l'entete du manifest est inchangee de compteurs
     from fastapi.testclient import TestClient as T
     body = T(app).get("/agent/manifest").text
-    assert "234 transforms + 12 recipes" in body
+    assert "235 transforms + 12 recipes" in body
+    assert "234 transforms + 9 recipes" in body
     assert len(body.encode()) < 10240

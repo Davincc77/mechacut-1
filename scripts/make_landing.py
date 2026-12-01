@@ -1906,6 +1906,8 @@ PURPOSES = {  # catalogue FR/PT — traduits 24-11 par trois enfants,
             "auditeur : rejoue N fois les pins publiées de TOUTE api, verdict de déterminisme par pin, egress contrôlé",
         "math_calc":
             "calculatrice Decimal exacte, fermée — le modèle écrit l'expression, la machine calcule ; 0.1+0.2 fait 0.3",
+        "mecha_scientific_calc":
+            "calculette scientifique d'agent : trigo/matrices/équations/TVM exacts, refus nommés, barrière anti-injection — jamais de float nu",
         "money_discount":
             "remises chaînées en facteurs exacts — 30%+20% font 44% pas 50%, ordre des étapes comparé, formule renvoyée",
         "table_sql_dump":
@@ -2362,6 +2364,8 @@ PURPOSES = {  # catalogue FR/PT — traduits 24-11 par trois enfants,
             "auditor: reproduz as pins publicadas de QUALQUER api N vezes, veredito de determinismo por pin, egresso protegido",
         "math_calc":
             "calculadora Decimal exata, fechada — o modelo escreve a expressão, a máquina calcula; 0.1+0.2 é 0.3",
+        "mecha_scientific_calc":
+            "calculadora científica de agente: trigo/matrizes/equações/TVM exatos, recusas nomeadas, barreira anti-injeção — nunca float cru",
         "money_discount":
             "descontos encadeados como fatores exatos — 30%+20% é 44% não 50%, ordem das etapas comparada, fórmula retornada",
         "table_sql_dump":
