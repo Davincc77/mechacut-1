@@ -1069,6 +1069,12 @@ TABLE = (
      "hallucinated link citation source match refs invented quote verify "
      "references unknown url citation check liens inventes "
      "verificacao citacoes"),
+    ("check_partial", "/api/v1/check/partial", "checks",
+     "result object vs declared paths -> complete partial empty, names the "
+     "silently missing fields",
+     "partial incomplete missing field result dropped data silent trust "
+     "whole answer check shape key expected present absent complet partiel "
+     "champ manquant silencieux resultado incompleto campo ausente"),
     ("extract_facts", "/api/v1/extract/facts", "extract",
      "every money date number url email uuid iban, none lost",
      "extract facts invoice numbers dates amounts urls emails inventory "

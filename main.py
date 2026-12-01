@@ -334,6 +334,7 @@ import mclistkit
 import bigintkit
 import failchankit
 import toolcallkit
+import partialkit
 import settlementkit
 import cliffkit
 import payscalekit
@@ -436,7 +437,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.76.0",
+    version="1.77.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -6606,6 +6607,26 @@ def api_check_refs(req: CheckRefsRequest):
     return err if err else body
 
 
+class CheckPartialRequest(BaseModel):
+    data: Dict[str, Any]
+    expect: List[str]
+
+
+def run_check_partial(args: dict):
+    try:
+        out = partialkit.check_partial(args["data"], args["expect"])
+    except partialkit.PartialError as e:
+        return None, bad_request(
+            [{"field": "data", "message": str(e)}], "check_failed")
+    return out, None
+
+
+@app.post("/api/v1/check/partial")
+def api_check_partial(req: CheckPartialRequest):
+    body, err = run_check_partial(req.model_dump())
+    return err if err else body
+
+
 # -------------------------------------- bundle 14: extraction (capped)
 
 class ExtractFactsRequest(BaseModel):
@@ -9430,6 +9451,7 @@ TOOL_RUN = {
            "color_palette": run_color_palette,
            "check_constraints": run_check_constraints,
            "check_refs": run_check_refs,
+           "check_partial": run_check_partial,
            "extract_facts": run_extract_facts,
            "recipe_facts": run_recipe_facts,
            "intent_card": run_intent_card,
@@ -12718,6 +12740,26 @@ MCP_TOOLS = [
                                              "uuid"]}},
                 "case": {"type": "string", "enum": ["fold", "exact"],
                          "default": "fold"},
+            },
+        },
+    },
+    {
+        "name": "check_partial",
+        "description": (
+            "Silent-partial detector: a well-formed tool result can still "
+            "drop fields the caller's contract expects, and the model "
+            "accepts the partial as the whole. Declare the dotted paths you "
+            "expect; the gate returns COMPLETE | PARTIAL | EMPTY, lists which "
+            "are present, which are silently missing, and any top-level keys "
+            "you didn't ask for. No LLM, no network. Free."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["data", "expect"],
+            "properties": {
+                "data": {"type": "object"},
+                "expect": {"type": "array",
+                           "items": {"type": "string"}},
             },
         },
     },

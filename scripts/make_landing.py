@@ -2068,6 +2068,8 @@ PURPOSES = {  # catalogue FR/PT — traduits 24-11 par trois enfants,
             "brouillon + contraintes fermées → pass/fail par règle",
         "check_refs":
             "urls citées, nombres, hex, uuid vs sources fournies",
+        "check_partial":
+            "objet résultat vs chemins déclarés → complete/partial/empty, champs silencieusement absents nommés",
         "extract_facts":
             "money, date, number, url, email, uuid, iban — tout extrait, rien perdu",
         "text_select":
@@ -2522,6 +2524,8 @@ PURPOSES = {  # catalogue FR/PT — traduits 24-11 par trois enfants,
             "rascunho + restrições fechadas → pass/fail por regra",
         "check_refs":
             "urls citadas, números, hex, uuid vs fontes fornecidas",
+        "check_partial":
+            "objeto resultado vs caminhos declarados → complete/partial/empty, campos silenciosamente ausentes nomeados",
         "extract_facts":
             "money, date, number, url, email, uuid, iban — tudo extraído, nada perdido",
         "text_select":

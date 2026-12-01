@@ -1,0 +1,6 @@
+{
+  "name": "check_partial_empty_pin",
+  "path": "/api/v1/check/partial",
+  "method": "POST",
+  "body": {"data": {}, "expect": ["a", "b"]}
+}

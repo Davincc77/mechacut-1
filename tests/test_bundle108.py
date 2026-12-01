@@ -421,7 +421,7 @@ def test_ten_new_pins_are_replayable():
     # golden continuity prouve les 418 hash-à-hash)
     # matrice #97622 rejouée, les portes codex/bionic/rakazo/vscode,
     # la notice hermes calculée à la main, le mode all-rows).
-    assert len(g) == 509  # +recipe_provenance_report 1 pin bundle173 ; +agent_failchan 3 pins b158
+    assert len(g) == 512  # +check_partial 3 pins bundle164 ; +recipe_provenance_report 1 pin bundle173 ; +agent_failchan 3 pins b158
 
 
 def test_fr_response_byte_contract():

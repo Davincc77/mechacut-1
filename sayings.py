@@ -649,6 +649,13 @@ SAY = {
         "en": "does this draft cross any of my forbidden words?",
         "fr": "ce brouillon franchit-il mes interdits ?",
         "pt": "este rascunho cruza alguma das minhas linhas vermelhas?"},
+    "/api/v1/check/partial": {
+        "en": "my tool said success but the object lost a field — "
+              "name the paths I expect, get complete / partial / empty",
+        "fr": "mon outil dit succès mais l'objet a perdu un champ — "
+              "donne les chemins attendus, reçois complete / partial / empty",
+        "pt": "minha ferramenta disse sucesso mas o objeto perdeu um campo — "
+              "informe os caminhos esperados e receba complete / partial / empty"},
     "/api/v1/deal/vat": {
         "en": "what's the VAT on $200 at 8.25%?",
         "fr": "quelle TVA sur 200 € HT à 20 % ?",

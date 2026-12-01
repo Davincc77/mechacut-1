@@ -2046,6 +2046,62 @@
   },
   {
    "body": {
+    "data": {
+     "items": [
+      1,
+      2
+     ],
+     "meta": {
+      "count": 42,
+      "source": "tools/list"
+     },
+     "name": "ada"
+    },
+    "expect": [
+     "name",
+     "meta.source",
+     "meta.count"
+    ]
+   },
+   "name": "check_partial_complete_pin",
+   "path": "/api/v1/check/partial",
+   "sha256": "d14c0aae0ddffe028748a05de29be682b9c141bdb43f1108dcb3baed83fef2dc",
+   "status": 200
+  },
+  {
+   "body": {
+    "data": {},
+    "expect": [
+     "a",
+     "b"
+    ]
+   },
+   "name": "check_partial_empty_pin",
+   "path": "/api/v1/check/partial",
+   "sha256": "00661ee658ce69d835a50e22be7f781b8eebcc46b1b0f7d7406438d72befc011",
+   "status": 200
+  },
+  {
+   "body": {
+    "data": {
+     "meta": {
+      "source": "tools/list"
+     },
+     "name": "ada"
+    },
+    "expect": [
+     "name",
+     "meta.source",
+     "meta.count"
+    ]
+   },
+   "name": "check_partial_partial_pin",
+   "path": "/api/v1/check/partial",
+   "sha256": "7ee3f68477658e4532a494b8d155066c5de4142470bece6e80ffd7864085ec5f",
+   "status": 200
+  },
+  {
+   "body": {
     "rules": {
      "forbid_shapes": [
       "card",

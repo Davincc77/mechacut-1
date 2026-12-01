@@ -1,0 +1,6 @@
+{
+  "name": "check_partial_complete_pin",
+  "path": "/api/v1/check/partial",
+  "method": "POST",
+  "body": {"data": {"name": "ada", "meta": {"source": "tools/list", "count": 42}, "items": [1, 2]}, "expect": ["name", "meta.source", "meta.count"]}
+}
