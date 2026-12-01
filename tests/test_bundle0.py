@@ -45,28 +45,18 @@ def test_manifest_token_budget():
     # Bounded absolutely AND amortized per line, so growth stays honest:
     # if a tool makes the manifest fat per line, this test says so.
     lines = body.splitlines()
-    assert len(body) < 9216     # plafond PORTÉ 29-11 (decision humaine
-    #                 preparee depuis 154) : 9 000 etait le premier rond
-    #                 decimal; la revendication reelle est
-    #                 « 9 Kio »= 9 216 octets, borne binaire de la meme
-    #                 famille que le « ~660 tokens » — precedents 9 010
-    #                 (b132) et 240 lignes (b155 voie B). Les coupes de
-    #                 prose sont epuisees sans casser l'unicite
-    #                 (pipeline vit seul ici — SKILL-MINI muet, landing
-    #                 0, cartes MCP 0).
-    assert len(body) < 130 * len(lines)       # <= ~30 tokens per entry
-    # fixed skeleton (header, tiers, notes, recipes, discovery) + one line
-    # per tool; the real ceiling is the byte budget + dense fold in the
-    # routing module — line count is only a proxy, resized here as the
-    # catalogue grows past its original 95-tool shape
-    assert len(lines) == len(routing.TABLE) + 1  # b160: signature passee en entete — le corps = entete + 1 ligne par entree
-    #      + une ligne par entree TABLE + la signature du fold (« dense
-    #      fold… # sha256= » — b125, le fold se signe lui-meme). Les
-    #      plafands numeriques 240/246 (b155 « voie B », decision Vince)
-    #      etaient des procies de l'horloge d'octets ; l'horloge reelle
-    #      est la ligne precedente (<9216 = 9 Kio, plafond porte 29-11).
+    assert len(body) < 10240    # plafond PORTÉ 01-12 (decision humaine R1, Vince) :
+    #                 la classe produit « recettes » (9 nouvelles, chacune
+    #                 ~45-52 o de ligne) exigeait de franchir la borne 9 Kio
+    #                 (9216 o, posee 29-11). Recalibre sur la prochaine borne
+    #                 binaire propre : 10 Kio = 10 240 o. Meme famille que les
+    #                 precedents 9 010 (b132) / 9 216 (29-11) ; la borne ne
+    #                 relache rien sur l'UNICITE de la ligne — elle admet une
+    #                 nouvelle CLASSE (recipes), pas un affaissement par outil.
     #      precedent cycle consigne : « le prochain cycle paie sa tete »
     #      — cette tete est la redundancy, coupee sans rien perdre.
+    assert len(body) < 130 * len(lines)       # <= ~30 tokens per entry
+    assert len(lines) == len(routing.TABLE) + 1  # b160: le corps = entete + 1 ligne par entree
 
 
 def test_tool_spec_on_demand():
