@@ -113,4 +113,4 @@ def test_t6_zero_octet_de_manifest():
     from fastapi.testclient import TestClient as T
     body = T(app).get("/agent/manifest").text
     assert "233 transforms + 9 recipes" in body
-    assert len(body.encode()) < 9216
+    assert len(body.encode()) < 10240

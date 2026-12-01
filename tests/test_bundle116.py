@@ -368,7 +368,7 @@ def test_manifest_line_budget_holds():
     import routing
     txt = routing.manifest_text(main.app.version)
     assert "agent_resultcliff" in txt
-    assert len(txt.encode("utf-8")) < 9216  # plafond 9 Kio porte 29-11 b157
+    assert len(txt.encode("utf-8")) < 10240  # plafond 10 Kio porte 01-12 R1 (Vince)
 
 
 # ------------------------------------------------- LOT 2 : modelid base

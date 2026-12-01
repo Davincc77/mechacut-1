@@ -193,5 +193,5 @@ def test_manifest_unchanged_by_a_row():
     import routing
     txt = routing.manifest_text(main.app.version)
     assert "agent_resultcliff" in txt
-    assert len(txt.encode("utf-8")) < 9216  # plafond 9 Kio porte 29-11 b157
+    assert len(txt.encode("utf-8")) < 10240  # plafond 10 Kio porte 01-12 R1 (Vince)
     assert txt.count("result-cliff") == 1

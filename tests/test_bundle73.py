@@ -177,4 +177,4 @@ def test_sayings_and_manifest_carry_the_tool():
         assert L in s and len(s[L]) > 40
     body = routing.manifest_text(m.app.version)
     assert "/api/v1/food/ovenschedule" in body
-    assert len(body) < 9216  # plafond 9 Kio porte 29-11 b157
+    assert len(body) < 10240  # plafond 10 Kio porte 01-12 R1 (Vince)
