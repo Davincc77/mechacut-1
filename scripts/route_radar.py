@@ -830,7 +830,20 @@ def probe_router(manifest):
     st, info = get(APP + "/")
     has_plan = "/api/v1/router/plan" in (info.get("endpoints") or {})
     rows = []
-    for text, want in CASES:
+    _start = time.time()
+    _n_cases = len(CASES)
+    # HEARTBEAT b163 — le faux-artefact « gelé 13 min » vient du
+    # silence : ~275 sondes × 2,6 s de sleep n'impriment RIEN avant
+    # le résumé final, et un opérateur (ou une sonde de démarrage)
+    # tue le process « gelé » en plein scan sain (payé 4 cycles :
+    # b123/b124/b152/b162). Un battement par tranche de 50 rend la
+    # progression visible, flush=True pour ne jamais rester en tampon.
+    print("radar: %d cas, ~%.0f s attendus" %
+          (_n_cases, _n_cases * APP_MIN_GAP), flush=True)
+    for i, (text, want) in enumerate(CASES):
+        if i and i % 50 == 0:
+            print("radar: %d/%d sondes (%.0f s)" %
+                  (i, _n_cases, time.time() - _start), flush=True)
         rec = {"text": text[:80], "want": want}
         st, body = get(APP + "/route", {"q": text, "top": "5"})
         tools = body.get("tools") or []
