@@ -294,6 +294,16 @@ def test_route_and_surfaces():
         tops = [x["tool"] for x in j["tools"]]
         assert "agent_mcpaudit" in tops[:3], q
         assert tops[0] == "agent_mcpaudit", q
+    # RÉGRESSION b163 : la phrase contexte-fenêtre onyx (« not enough
+    # tokens ») volée par agent_toolcallboundary (b161 — ses mots
+    # purpose génériques « not »/« token ») doit retourner à mcpaudit.
+    # Le hay toolcallboundary a été resserré (marker/skip) pour ne plus
+    # scorer sur la grammaire de token-cost de contexttax/mcpaudit.
+    for q in ("enabling mcp tools in onyx gave not enough tokens required",
+              "ativa as ferramentas mcp no onyx e deu tokens insuficientes"):
+        j = client.get("/route", params={"q": q}).json()
+        tops = [x["tool"] for x in j["tools"]]
+        assert tops[0] == "agent_mcpaudit", q
     man = client.get("/agent/manifest").text
     assert "/api/v1/agent/mcp-audit" in man
     r = client.post("/mcp", json={"jsonrpc": "2.0", "id": 1,

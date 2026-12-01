@@ -293,10 +293,10 @@ TABLE = (
      "echec resultat silencieux iserror absence promesse fausse "
      "canal falha resultado silencioso iserror ausente promessa"),
     ("agent_toolcallboundary", "/api/v1/agent/toolcall-boundary", "checks",
-     "is this tool-call token PROSE inside a reasoning block (a false "
-     "positive the parser must NOT execute) or a genuine call? pasted raw "
-     "model output split on thinking/reasoning delimiters, every call "
-     "token verdict prose_false_positive vs genuine_call",
+     "is a tool-call marker PROSE inside a reasoning block (a false "
+     "positive the parser must skip) or a genuine call? pasted raw "
+     "model output split on thinking/reasoning delimiters, each call "
+     "marker verdict prose_false_positive vs genuine_call",
      "tool call boundary parser prose reasoning block thinking false "
      "positive function_calls tool_call invoke parameter execute genuine "
      "loop lmstudio strix scanner "
