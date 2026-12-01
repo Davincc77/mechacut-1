@@ -1,0 +1,34 @@
+{
+  "disposition": "PROPOSED (intake 01-12, door SUSPECT-DUPLICATE vs math_calc — score de mots, non-doublon prouvé)",
+  "received": "2026-12-01",
+  "received_by": "mechacut door /api/v1/agent/propose — proposant maison (dogfood Mechalculator)",
+  "evidence": {
+    "door_verdict": "SUSPECT-DUPLICATE",
+    "door_sha256": "eb4591d064051f516cd64298107d5e04ccb868fa80c4e5942875d7abd3915ede",
+    "matches": [
+      {"tool": "math_calc", "score": 18, "matched": ["calculator", "exact", "math", "calc", "arithmetic", "clos"]},
+      {"tool": "agent_mcpaudit", "score": 15, "matched": ["agent", "nam", "absent", "tool", "silent"]},
+      {"tool": "agent_tooloverlap", "score": 13, "matched": ["agent", "nam", "bare", "tool"]}
+    ],
+    "audit_contrat_contre_contrat": "SUSPECT est un score de mots (mes mots calc/exact/calculator). math_calc = grammaire fermée arithmétique (closed: + - * / // % ** () round sqrt abs), rejoué live : sin(30 deg) -> 'name sin not in the closed language' (400), det -> 400, solve -> 400, irr -> 400, hex -> 400 ; sqrt(2) -> '1.4142135…' float tronqué (50 digits) alors que mecha_scientific_calc rend 'sqrt(2)' symbolique kind=irrational exact=true. Contrat disjoint, pas voisin : math_calc couvre le bloc arithmétique seul, la calculette scientifique (trigo deg/rad, matrices, équations, TVM/IRR, complexe, hyperbolique, base-n, combinatoire, stats, constantes CODATA) est ABSENTE — route?q=trig+matrix+sin rend tools:[]. TRUE GAP confirmé, pas un doublon.",
+    "golds": "6 exemples + des centaines de cas gelés dans tests/ mechacut-bench (73/73), repris LITTÉRALEMENT des tests gelés mechaccalculator/test_mechacalculator.py — aucun réinventé. Refus d'injection __import__('os') -> parse_error (barrière AST)."
+  },
+  "blob": {
+    "name": "mecha_scientific_calc",
+    "purpose": "Scientific agent calculator: exact trig/matrices/equations/TVM, named refusals, AST code-injection barrier — never a bare float.",
+    "examples": [
+      {"input": {"expr": "sin(30 deg)"}, "expected": {"value": "1/2", "kind": "rational", "exact": true}},
+      {"input": {"expr": "det([[1,2],[3,4]])"}, "expected": {"value": "-2", "kind": "integer", "exact": true}},
+      {"input": {"expr": "solve(x^2 - 4, x)"}, "expected": {"value": "[-2, 2]", "kind": "list", "exact": true}},
+      {"input": {"expr": "sqrt(2)"}, "expected": {"value": "sqrt(2)", "kind": "irrational", "exact": true}},
+      {"input": {"expr": "irr([-100,60,60,60])"}, "expected": {"value": "0.3630965394751765", "kind": "number", "exact": false}},
+      {"input": {"expr": "__import__('os')"}, "expected": {"error": "parse_error", "fields": ["expr"]}}
+    ],
+    "why": "math_calc covers exact arithmetic only (closed + - * / % ** sqrt abs round). The scientific tier is absent at the door: route?q=trig+matrix+sin returns no tool. Engineers/bankers/PhD agents need sin-deg, det/inv, solve, TVM/IRR, hex, complex — each exact or a named refusal, never a silent float.",
+    "source": "https://github.com/Davincc77/mechacut-bench",
+    "as_of": null,
+    "undated": true,
+    "base_account": null
+  },
+  "monetization": "FREE — outil gratuit assumé, pas de base_account (décision owner 01-12, conforme au free-tier <32 Ko de la porte)"
+}
