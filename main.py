@@ -16810,6 +16810,15 @@ def calculator_page():
     return HTMLResponse(path.read_text())
 
 
+@app.get("/privacy", response_class=HTMLResponse)
+def privacy_page():
+    # privacy policy (exigée par les répertoires de soumission) — contenu statique.
+    path = Path(__file__).parent / "static" / "privacy.html"
+    if not path.exists():
+        return HTMLResponse("<h1>privacy policy not found</h1>", status_code=404)
+    return HTMLResponse(path.read_text())
+
+
 @app.get("/SKILL.md", response_class=PlainTextResponse)
 def skill_md():
     return (Path(__file__).parent / "SKILL.md").read_text()

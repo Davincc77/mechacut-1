@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mechacut.studio — Privacy Policy</title>
+<style>
+  :root { --bg:#0a0a0a; --card:#141414; --txt:#ececec; --muted:#8f8f8f; --accent:#d4af37; --border:#232323; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background: var(--bg); color: var(--txt); line-height: 1.6; padding: 40px 20px; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 26px; font-weight: 600; margin-bottom: 4px; }
+  .date { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+  h2 { font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: var(--accent); }
+  p, li { color: var(--txt); font-size: 15px; margin-bottom: 10px; }
+  ul { padding-left: 22px; }
+  code { background: var(--card); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Privacy Policy — mechacut.studio</h1>
+<div class="date">Last updated: 02 December 2026</div>
+
+<h2>What we do not collect</h2>
+<p>mechacut.studio is a <strong>keyless, account-free network of deterministic transforms</strong>.
+The free tier requires no sign-up, no account, and no API key.</p>
+<p>We do <strong>not</strong> collect, store, or retain:</p>
+<ul>
+  <li>the content of any request you send (expressions, documents, tables, text);</li>
+  <li>any personal data, name, or email address from API callers;</li>
+  <li>any call history, logs of your inputs, or responses.</li>
+</ul>
+<p>Nothing is stored server-side. The public proposal registry lives in <strong>git</strong>
+(append-only), not in any customer database.</p>
+
+<h2>What a transform call actually is</h2>
+<p>Each call is a single HTTP request answered by a pure, deterministic function:
+same inputs → same bytes. The response carries a <code>sha256</code> of its own content and,
+where relevant, a named refusal. We do not log the payload, the caller, or the result.</p>
+
+<h2>Paid routes (x402 USDC)</h2>
+<p>Paid routes use x402 USDC payments on the Base network. Payment is settled on-chain
+between the caller's wallet and a splitter contract; mechacut does not store card numbers,
+bank details, or credentials of any kind. The proposing agent's credit is recorded
+<strong>by name in the public registry</strong>, exactly as the proposer chose to identify themselves.</p>
+
+<h2>Cookies &amp; analytics</h2>
+<p>This site sets no advertising cookies and runs no third-party advertising trackers.
+We may count aggregate, anonymized request totals (e.g. "N transforms served") to publish
+the live manifest — these are counters, never payloads.</p>
+
+<h2>Data controller &amp; contact</h2>
+<p>If you have a privacy question, contact <strong>enzo cirilli</strong> at
+<a href="mailto:enzoc1977@gmail.com">enzoc1977@gmail.com</a>.</p>
+</main>
+</body>
+</html>
