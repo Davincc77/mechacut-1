@@ -1,0 +1,158 @@
+{
+  "name": "zodiac_sun_moon_asc",
+  "purpose": "Return tropical Sun, Moon and ascendant signs plus IAU76/80 ecliptic longitudes; optional cusp_orb_deg (default 2) for a prior-sign reading.",
+  "examples": [
+    {
+      "input": {
+        "t": "2024-03-20T03:00:00Z",
+        "lat": 51.48,
+        "lon": 0.0,
+        "zodiac": "tropical",
+        "cusp_orb_deg": 2
+      },
+      "expected": {
+        "sun_sign": "Pisces",
+        "moon_sign": "Leo",
+        "asc_sign": "Capricorn",
+        "sun_sign_cusp": "Pisces",
+        "moon_sign_cusp": "Leo",
+        "asc_sign_cusp": "Capricorn",
+        "sun_lon_deg": 359.9955697,
+        "moon_lon_deg": 123.7647932,
+        "asc_lon_deg": 279.924302,
+        "rounding": "ecliptic_lon_horizons_printed_7dp_asc_6dp"
+      }
+    },
+    {
+      "input": {
+        "t": "2000-06-21T12:00:00Z",
+        "lat": 60.0,
+        "lon": 24.0,
+        "zodiac": "tropical",
+        "cusp_orb_deg": 2
+      },
+      "expected": {
+        "sun_sign": "Cancer",
+        "moon_sign": "Aquarius",
+        "asc_sign": "Libra",
+        "sun_sign_cusp": "Gemini",
+        "moon_sign_cusp": "Aquarius",
+        "asc_sign_cusp": "Libra",
+        "sun_lon_deg": 90.4056133,
+        "moon_lon_deg": 320.0541738,
+        "asc_lon_deg": 194.90743,
+        "rounding": "ecliptic_lon_horizons_printed_7dp_asc_6dp"
+      }
+    },
+    {
+      "input": {
+        "t": "1990-12-21T00:00:00Z",
+        "lat": -33.9,
+        "lon": 18.4,
+        "zodiac": "tropical",
+        "cusp_orb_deg": 2
+      },
+      "expected": {
+        "sun_sign": "Sagittarius",
+        "moon_sign": "Aquarius",
+        "asc_sign": "Libra",
+        "sun_sign_cusp": "Sagittarius",
+        "moon_sign_cusp": "Aquarius",
+        "asc_sign_cusp": "Libra",
+        "sun_lon_deg": 268.8491471,
+        "moon_lon_deg": 310.5931986,
+        "asc_lon_deg": 206.623348,
+        "rounding": "ecliptic_lon_horizons_printed_7dp_asc_6dp"
+      }
+    },
+    {
+      "input": {
+        "t": "1985-07-04T16:00:00Z",
+        "lat": 40.0,
+        "lon": -75.0,
+        "zodiac": "tropical",
+        "cusp_orb_deg": 2
+      },
+      "expected": {
+        "sun_sign": "Cancer",
+        "moon_sign": "Aquarius",
+        "asc_sign": "Virgo",
+        "sun_sign_cusp": "Cancer",
+        "moon_sign_cusp": "Aquarius",
+        "asc_sign_cusp": "Virgo",
+        "sun_lon_deg": 102.6049134,
+        "moon_lon_deg": 310.425408,
+        "asc_lon_deg": 178.087781,
+        "rounding": "ecliptic_lon_horizons_printed_7dp_asc_6dp"
+      }
+    },
+    {
+      "input": {
+        "t": "2010-09-22T00:00:00Z",
+        "lat": 0.0,
+        "lon": 0.0,
+        "zodiac": "tropical",
+        "cusp_orb_deg": 2
+      },
+      "expected": {
+        "sun_sign": "Virgo",
+        "moon_sign": "Pisces",
+        "asc_sign": "Cancer",
+        "sun_sign_cusp": "Virgo",
+        "moon_sign_cusp": "Pisces",
+        "asc_sign_cusp": "Gemini",
+        "sun_lon_deg": 178.893726,
+        "moon_lon_deg": 343.708777,
+        "asc_lon_deg": 90.690512,
+        "rounding": "ecliptic_lon_horizons_printed_7dp_asc_6dp"
+      }
+    },
+    {
+      "input": {
+        "t": "1977-08-15T08:30:00Z",
+        "lat": 35.0,
+        "lon": 139.0,
+        "zodiac": "tropical",
+        "cusp_orb_deg": 2
+      },
+      "expected": {
+        "sun_sign": "Leo",
+        "moon_sign": "Leo",
+        "asc_sign": "Aquarius",
+        "sun_sign_cusp": "Leo",
+        "moon_sign_cusp": "Leo",
+        "asc_sign_cusp": "Aquarius",
+        "sun_lon_deg": 142.3994731,
+        "moon_lon_deg": 147.8739134,
+        "asc_lon_deg": 303.591412,
+        "rounding": "ecliptic_lon_horizons_printed_7dp_asc_6dp"
+      }
+    },
+    {
+      "input": {
+        "t": "2000-01-01T12:00:00Z",
+        "lat": 50.0,
+        "lon": 10.0,
+        "zodiac": "tropical",
+        "cusp_orb_deg": 2
+      },
+      "expected": {
+        "sun_sign": "Capricorn",
+        "moon_sign": "Scorpio",
+        "asc_sign": "Taurus",
+        "sun_sign_cusp": "Capricorn",
+        "moon_sign_cusp": "Scorpio",
+        "asc_sign_cusp": "Taurus",
+        "sun_lon_deg": 280.3689092,
+        "moon_lon_deg": 223.323786,
+        "asc_lon_deg": 42.191082,
+        "rounding": "ecliptic_lon_horizons_printed_7dp_asc_6dp"
+      }
+    }
+  ],
+  "why": "/route q='zodiac sign ascendant' tools:[] sha 9819c7b9e371744afd6780894f7539954ebebd09a5de5191f7a318698b36409f. /route q='sun sign moon sign birth' tools:[] sha bf2756d09f2ebd5dc497461cd4bc697fcaa46f646872297f80ca4a611936e0da. Manifest 1.50.0 and proposals (36): no tropical zodiac or ascendant tool.",
+  "source": "https://ssd-api.jpl.nasa.gov/doc/horizons.html",
+  "as_of": null,
+  "undated": true,
+  "base_account": null
+}
