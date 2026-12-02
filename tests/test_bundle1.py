@@ -313,7 +313,7 @@ def test_mcp_exposes_bundle1():
                       'json_query', 'check_redlines', 'check_target', 'check_agreement',
                       'intent_card', 'intent_check', 'extract_facts',
                       'text_select', 'check_constraints', 'check_refs',
-                      'check_partial', 'money_copycheck', 'ship_dimweight', 'json_coerce',
+                      'check_partial', 'money_copycheck', 'money_basispoints', 'ship_dimweight', 'json_coerce',
                       'json_bigint',
                       'money_settle',
                       'money_bogo',

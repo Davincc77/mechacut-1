@@ -4659,6 +4659,41 @@
   },
   {
    "body": {
+    "op": "convert",
+    "unit": "bp",
+    "value": "25"
+   },
+   "name": "money_basispoints_convert_25bp_pin",
+   "path": "/api/v1/num/basis-points",
+   "sha256": "3275c91ffbbfb495a4de8d92fb2df7697ca798b9dff116609080f7f67b819dd5",
+   "status": 200
+  },
+  {
+   "body": {
+    "from_rate": "10",
+    "op": "diff",
+    "to_rate": "11"
+   },
+   "name": "money_basispoints_diff_10to11_pin",
+   "path": "/api/v1/num/basis-points",
+   "sha256": "2d0e5fb5857061eac1d3c47dea9e770c267a43dfe955452ff27405fb54ce66c0",
+   "status": 200
+  },
+  {
+   "body": {
+    "from_rate": "250",
+    "from_unit": "bp",
+    "op": "diff",
+    "to_rate": "3",
+    "to_unit": "percent"
+   },
+   "name": "money_basispoints_diff_mixed_pin",
+   "path": "/api/v1/num/basis-points",
+   "sha256": "8efdd644f9552b295c395a5941ee7dff51c30b4260aab2b2e58f3bb010ed4682",
+   "status": 200
+  },
+  {
+   "body": {
     "offer": "bogo_percent",
     "pairs": [
      [

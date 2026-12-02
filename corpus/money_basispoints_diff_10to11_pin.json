@@ -1,0 +1,6 @@
+{
+  "name": "money_basispoints_diff_10to11_pin",
+  "path": "/api/v1/num/basis-points",
+  "method": "POST",
+  "body": {"op": "diff", "from_rate": "10", "to_rate": "11"}
+}

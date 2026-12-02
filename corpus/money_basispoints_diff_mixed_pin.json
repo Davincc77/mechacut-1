@@ -1,0 +1,6 @@
+{
+  "name": "money_basispoints_diff_mixed_pin",
+  "path": "/api/v1/num/basis-points",
+  "method": "POST",
+  "body": {"op": "diff", "from_rate": "250", "from_unit": "bp", "to_rate": "3", "to_unit": "percent"}
+}

@@ -86,7 +86,7 @@ def test_skill_packs_partition_the_suite():
         ls = body.rstrip("\n").split("\n")
         assert ls[-1] == "# sha256=" + _sha("\n".join(ls[:-1]))
         seen += body.count("\n## ")
-    assert seen == len(routing.TABLE) == 248  # +check_partial bundle164 ; +recipe_provenance_report +recipe_biblio_verify +recipe_invoice_due ; +agent_toolcallboundary bundle161 ; +money_copycheck bundle165
+    assert seen == len(routing.TABLE) == 249  # +money_basispoints bundle166 ; +check_partial bundle164 ; +recipe_provenance_report +recipe_biblio_verify +recipe_invoice_due ; +agent_toolcallboundary bundle161 ; +money_copycheck bundle165
     # (23-11 bundle96) ; était 179 avec agent_mcpaudit (bundle92)
 
 

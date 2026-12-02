@@ -664,6 +664,13 @@ SAY = {
               "pas une devinette",
         "pt": "você copiou aquele R$ 500 certo — ou virou R$ 5.000 / $500? "
               "o zero a mais e a moeda são um fato, não um palpite"},
+    "/api/v1/num/basis-points": {
+        "en": "25 basis points is 0.25% — never 25%. convert any rate scale, "
+              "or split a change into percentage points vs percent change",
+        "fr": "25 points de base = 0,25 % — jamais 25 %. convertis toute "
+              "échelle de taux, ou sépare un écart en points vs en % relatif",
+        "pt": "25 pontos-base são 0,25% — nunca 25%. converta qualquer escala "
+              "de taxa, ou separe uma variação em pontos vs em % relativo"},
     "/api/v1/deal/vat": {
         "en": "what's the VAT on $200 at 8.25%?",
         "fr": "quelle TVA sur 200 € HT à 20 % ?",

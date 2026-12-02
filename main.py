@@ -339,6 +339,7 @@ import failchankit
 import toolcallkit
 import partialkit
 import copycheckkit
+import basispointskit
 import settlementkit
 import cliffkit
 import payscalekit
@@ -441,7 +442,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.79.0",
+    version="1.80.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -6687,6 +6688,54 @@ def api_money_copy_check(req: MoneyCopyCheckRequest):
     return err if err else body
 
 
+# -------------------------------------- bundle 166: num basis-points
+
+class BasisPointsRequest(BaseModel):
+    op: Literal["convert", "diff"]
+    value: Optional[Union[int, float, str]] = None
+    unit: Optional[str] = None
+    from_rate: Optional[Union[int, float, str]] = None
+    from_unit: Optional[str] = None
+    to_rate: Optional[Union[int, float, str]] = None
+    to_unit: Optional[str] = None
+
+
+def run_basis_points(args: dict):
+    try:
+        op = args.get("op")
+        if op == "convert":
+            if args.get("value") is None or args.get("unit") is None:
+                return None, bad_request(
+                    [{"field": "value/unit",
+                      "message": "convert requires value and unit"}],
+                    "invalid_input")
+            out = basispointskit.basis_points_convert(args["value"],
+                                                       args["unit"])
+        elif op == "diff":
+            if args.get("from_rate") is None or args.get("to_rate") is None:
+                return None, bad_request(
+                    [{"field": "from_rate/to_rate",
+                      "message": "diff requires from_rate and to_rate"}],
+                    "invalid_input")
+            out = basispointskit.basis_points_diff(
+                args["from_rate"], args["to_rate"],
+                args.get("from_unit") or "percent",
+                args.get("to_unit") or "percent")
+        else:
+            return None, bad_request(
+                [{"field": "op", "message": "op must be convert or diff"}],
+                "invalid_input")
+    except basispointskit.BasisPointError as e:
+        return None, bad_request([{"field": e.field, "message": e.message}])
+    return out, None
+
+
+@app.post("/api/v1/num/basis-points")
+def api_basis_points(req: BasisPointsRequest):
+    body, err = run_basis_points(req.model_dump())
+    return err if err else body
+
+
 # -------------------------------------- bundle 14: extraction (capped)
 
 class ExtractFactsRequest(BaseModel):
@@ -9514,6 +9563,7 @@ TOOL_RUN = {
            "check_refs": run_check_refs,
            "check_partial": run_check_partial,
            "money_copycheck": run_money_copy_check,
+           "money_basispoints": run_basis_points,
            "extract_facts": run_extract_facts,
            "recipe_facts": run_recipe_facts,
            "intent_card": run_intent_card,
@@ -12879,6 +12929,33 @@ MCP_TOOLS = [
                         "currency": {"type": "string"},
                     },
                 },
+            },
+        },
+    },
+    {
+        "name": "money_basispoints",
+        "description": (
+            "Rate-scale converter and the percentage-point-vs-percent-change "
+            "naming a model silently conflates: 25 basis points is 0.25%, "
+            "never 25%. convert renders a rate in all four scales "
+            "(basis_point | percent | permille | fraction) on exact Decimal; "
+            "diff returns a rate change BOTH ways — absolute percentage "
+            "points AND relative percent change — so 'jumped 1 percent' is "
+            "made explicit instead of guessed. No LLM, no network, no clock. "
+            "Free."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["op"],
+            "properties": {
+                "op": {"type": "string",
+                       "enum": ["convert", "diff"]},
+                "value": {"type": ["number", "string"]},
+                "unit": {"type": "string"},
+                "from_rate": {"type": ["number", "string"]},
+                "from_unit": {"type": "string"},
+                "to_rate": {"type": ["number", "string"]},
+                "to_unit": {"type": "string"},
             },
         },
     },

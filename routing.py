@@ -150,6 +150,14 @@ TABLE = (
      "symbole monétaire échangé dollar euro réel montant transcription "
      "verificacao copiar valor transcrito zero a mais moeda trocada sinal "
      "trocado fonte conferir algarismo"),
+    ("money_basispoints", "/api/v1/num/basis-points", "numbers",
+     "rate scales exact (bp <-> % <-> permille <-> fraction) + the "
+     "percentage-point vs percent-change naming a model conflates",
+     "basis points bp bps convert percent permille fraction rate scale "
+     "percentage point change relative absolute spread yield diff "
+     "0.25% 25bp point de base pour cent pourmille taux echelle "
+     "conversion variation ecart relatif absolu difference puntos base "
+     "taxa percentual conversao variacao percentual pontos percentuais"),
     ("money_prorate", "/api/v1/money/prorate", "numbers",
      "proration with named basis and order",
      "money prorate split invoice tax period days fraction refund "
