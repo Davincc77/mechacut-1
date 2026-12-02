@@ -140,6 +140,16 @@ TABLE = (
      "closed families, exact factors",
      "units convert measure length weight temperature volume area speed "
      "fahrenheit celsius miles km ounces grams acres nautical unidades"),
+    ("money_copycheck", "/api/v1/money/copy-check", "numbers",
+     "did the agent copy a monetary figure faithfully: dropped/added zero, "
+     "swapped currency sign, or debit/credit flip vs the source",
+     "copy check money amount transcription wrong zero dropped added "
+     "currency sign swapped dollar euro real mismatch magnitude off by 10x "
+     "100x power of ten decimal point shifted copied faithfully source "
+     "guard verify figure recopié copié montant devise faux zéro en trop "
+     "symbole monétaire échangé dollar euro réel montant transcription "
+     "verificacao copiar valor transcrito zero a mais moeda trocada sinal "
+     "trocado fonte conferir algarismo"),
     ("money_prorate", "/api/v1/money/prorate", "numbers",
      "proration with named basis and order",
      "money prorate split invoice tax period days fraction refund "

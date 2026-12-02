@@ -1,0 +1,6 @@
+{
+  "name": "money_copycheck_match_pin",
+  "path": "/api/v1/money/copy-check",
+  "method": "POST",
+  "body": {"claim": {"amount": 500, "currency": "USD"}, "source": {"amount": 500, "currency": "USD"}}
+}

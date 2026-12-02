@@ -656,6 +656,14 @@ SAY = {
               "donne les chemins attendus, reçois complete / partial / empty",
         "pt": "minha ferramenta disse sucesso mas o objeto perdeu um campo — "
               "informe os caminhos esperados e receba complete / partial / empty"},
+    "/api/v1/money/copy-check": {
+        "en": "did you copy that $500 right — or is it now $5,000 / €500? "
+              "drop the zeros and the currency sign is a fact, not a guess",
+        "fr": "ce chèque de 500 €, l'as-tu bien recopié — ou dit 5 000 € / "
+              "500 $ ? le zéro qui s'ajoute et la devise sont un fait, "
+              "pas une devinette",
+        "pt": "você copiou aquele R$ 500 certo — ou virou R$ 5.000 / $500? "
+              "o zero a mais e a moeda são um fato, não um palpite"},
     "/api/v1/deal/vat": {
         "en": "what's the VAT on $200 at 8.25%?",
         "fr": "quelle TVA sur 200 € HT à 20 % ?",

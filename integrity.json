@@ -4757,6 +4757,54 @@
   },
   {
    "body": {
+    "claim": {
+     "amount": 200,
+     "currency": "USD"
+    },
+    "source": {
+     "amount": 200,
+     "currency": "EUR"
+    }
+   },
+   "name": "money_copycheck_currency_pin",
+   "path": "/api/v1/money/copy-check",
+   "sha256": "244a21909817cfb1166d39fec564720d6bd97bf54fc19ab77156202a9c0cd63b",
+   "status": 200
+  },
+  {
+   "body": {
+    "claim": {
+     "amount": 5000,
+     "currency": "USD"
+    },
+    "source": {
+     "amount": 500,
+     "currency": "USD"
+    }
+   },
+   "name": "money_copycheck_magnitude_pin",
+   "path": "/api/v1/money/copy-check",
+   "sha256": "355bf6804bcc99ebbff8b646f97354e334d0363311b15df8e39b352d3be3316d",
+   "status": 200
+  },
+  {
+   "body": {
+    "claim": {
+     "amount": 500,
+     "currency": "USD"
+    },
+    "source": {
+     "amount": 500,
+     "currency": "USD"
+    }
+   },
+   "name": "money_copycheck_match_pin",
+   "path": "/api/v1/money/copy-check",
+   "sha256": "9562c20e937623af5b58f22eeb80901a539399f2e0007a7019a30e57991d0e99",
+   "status": 200
+  },
+  {
+   "body": {
     "a_fixed": "10",
     "a_fixed_per": "month",
     "a_unit_per": "kWh",

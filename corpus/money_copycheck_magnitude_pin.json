@@ -1,0 +1,6 @@
+{
+  "name": "money_copycheck_magnitude_pin",
+  "path": "/api/v1/money/copy-check",
+  "method": "POST",
+  "body": {"claim": {"amount": 5000, "currency": "USD"}, "source": {"amount": 500, "currency": "USD"}}
+}

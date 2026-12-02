@@ -336,6 +336,7 @@ import bigintkit
 import failchankit
 import toolcallkit
 import partialkit
+import copycheckkit
 import settlementkit
 import cliffkit
 import payscalekit
@@ -438,7 +439,7 @@ def record_miss(path: str, kind: str) -> None:
 
 app = FastAPI(
     title="MechaCut",
-    version="1.78.0",
+    version="1.79.0",
     # Agent-first surface: the docs endpoints are fingerprintable extra doors
     # and the contract is already public at /openapi.json.
     docs_url=None,
@@ -6657,6 +6658,33 @@ def api_check_partial(req: CheckPartialRequest):
     return err if err else body
 
 
+# -------------------------------------- bundle 165: money copy-check
+
+class MoneyCopyCheckAmount(BaseModel):
+    amount: Union[int, float, str]
+    currency: Optional[str] = None
+
+
+class MoneyCopyCheckRequest(BaseModel):
+    claim: MoneyCopyCheckAmount
+    source: MoneyCopyCheckAmount
+
+
+def run_money_copy_check(args: dict):
+    try:
+        out = copycheckkit.money_copy_check(args["claim"], args["source"])
+    except copycheckkit.CopyCheckError as e:
+        return None, bad_request(
+            [{"field": e.field, "message": e.message}])
+    return out, None
+
+
+@app.post("/api/v1/money/copy-check")
+def api_money_copy_check(req: MoneyCopyCheckRequest):
+    body, err = run_money_copy_check(req.model_dump())
+    return err if err else body
+
+
 # -------------------------------------- bundle 14: extraction (capped)
 
 class ExtractFactsRequest(BaseModel):
@@ -9483,6 +9511,7 @@ TOOL_RUN = {
            "check_constraints": run_check_constraints,
            "check_refs": run_check_refs,
            "check_partial": run_check_partial,
+           "money_copycheck": run_money_copy_check,
            "extract_facts": run_extract_facts,
            "recipe_facts": run_recipe_facts,
            "intent_card": run_intent_card,
@@ -12815,6 +12844,39 @@ MCP_TOOLS = [
                 "data": {"type": "object"},
                 "expect": {"type": "array",
                            "items": {"type": "string"}},
+            },
+        },
+    },
+    {
+        "name": "money_copycheck",
+        "description": (
+            "Transcription guard for a monetary figure: did the agent copy a "
+            "source amount faithfully? Detect a dropped/added zero (500 -> "
+            "5,000, an exact x10/x100 power-of-ten), a swapped currency sign "
+            "($ -> EUR -> R$, the +200% price error), a debit/credit sign "
+            "flip, or a clean MATCH. Deterministic Decimal + ISO 4217, no "
+            "LLM, no network, no fetch of rates. Free."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["claim", "source"],
+            "properties": {
+                "claim": {
+                    "type": "object",
+                    "required": ["amount"],
+                    "properties": {
+                        "amount": {"type": ["number", "string"]},
+                        "currency": {"type": "string"},
+                    },
+                },
+                "source": {
+                    "type": "object",
+                    "required": ["amount"],
+                    "properties": {
+                        "amount": {"type": ["number", "string"]},
+                        "currency": {"type": "string"},
+                    },
+                },
             },
         },
     },
