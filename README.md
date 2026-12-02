@@ -5,16 +5,28 @@ Deterministic mechanical tools for AI agents — the machine that answers
 endpoint, x402 USDC micropayments on Base, and zero storage of what you send.
 
 **Live catalog: [mechacut.studio/agent/manifest](https://mechacut.studio/agent/manifest)**
-— 233 transforms + 9 named recipes as of v1.74.0, each with its tool card
+— 236 transforms + 12 named recipes as of v1.79.0, each with its tool card
 (`/tools/<name>.json`: schema, price, a human sentence in EN/FR/PT, and the
 server's real captured answer). Weak model? Start at
 [`/SKILL-MINI.md`](https://mechacut.studio/SKILL-MINI.md) — a 2.6 KB manual
 written to be followed literally by a 0.5B. Prove-the-determinism checklist:
-[`/integrity.json`](https://mechacut.studio/integrity.json) — 443 replayable
+[`/integrity.json`](https://mechacut.studio/integrity.json) — 515 replayable
 golden pins.
 
 The list below is the historical build log (bundle by bundle); the manifest
-is the truth of today. Recent highlights: `agent_resultcliff` SURVIVOR VERDICTS
+is the truth of today. Recent highlights: `money/copy-check` (bundle166 — THE
+TRANSCRIPTION GUARD: an agent that copies a monetary figure corrupts it WITHOUT
+crashing — the « 5,000 instead of 500 » (r/LangChain 1p4u6tj, a zero added) or the
+« +200% from a currency symbol » (r/AI_Agents 1qoidvo, $ read as €). Paste the
+figure the agent asserted and the source it should have copied, and the tool names
+a closed verdict — CURRENCY_MISMATCH (ISO 4217, $↔€↔R$ resolved by a closed table,
+never guessed), MAGNITUDE_ERROR (an exact power-of-ten factor: 5000 = 500×10, the
+dropped/added zero), SIGN_FLIP (debit read as credit), or MATCH. Decimal arithmetic,
+zero fetch, zero LLM, zero clock; an ambiguous « 5,000 » is refused with BOTH readings
+named, never resolved by guessing the locale. Q5 paid against prior art: finnum's
+SCALE_ERROR/UNIT_CONFUSION cover magnitude and bps↔% but never the currency IDENTITY,
+and in-house rounded_figure judges a rounding interval while money_columns reads one
+column's separator — none compares two amounts); `agent_resultcliff` SURVIVOR VERDICTS
 (bundle121 — paste a JSON result and every replayable harness row answers
 whether ITS OWN cut still parses: INTACT, BROKEN with the guilty node path,
 or PARSEABLE_BUT_MUTATED, the class where the marker lands inside one string
