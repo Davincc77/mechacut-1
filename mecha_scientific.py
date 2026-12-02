@@ -483,6 +483,10 @@ def _evaluate(expr, complex_mode=False):
 
     # parser DÉCIMAL EXACT : remplacer les littéraux flottants par des fractions exactes
     # (0.1 -> 1/10, 0.5 -> 1/2) pour éviter le flottant sale 0.1+0.2=0.3000...04
+    # CAS LIMITE : un point sans chiffre devant (`.03`) n'est PAS capté par `\d+\.\d+`
+    # et tomberait en float binaire — on le normalise `.03` -> `0.03` AVANT.
+    expr2 = re.sub(r"(?<![\d.])\.(\d+)", r"0.\1", expr2)
+
     def _decimal_to_exact(mm):
         s = mm.group(0)
         return f"Rational({_dec_to_frac(s)})"

@@ -90,6 +90,16 @@ def test_a1_decimal_exact():
     assert j["kind"] == "rational"
 
 
+def test_a1b_point_sans_zero_exact():
+    # régression : `.03` (point sans chiffre devant) tombait en float binaire
+    # sale 0.13000000000000000444 — doit être exact comme 0.03.
+    r = _post("0.1 + .03")
+    j = r.json()
+    assert j["value"] == "13/100"
+    assert j["kind"] == "rational"
+    assert j["exact"] is True
+
+
 def test_a2_symboles_inconnus_parse_error():
     r = _post("abc")
     assert r.status_code == 400
