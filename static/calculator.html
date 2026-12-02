@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mechacalculator — calculatrice exacte</title>
+<title>Mechacalculator — exact calculator</title>
 <style>
   :root {
     --bg: #0f1115; --bg2: #171a20; --panel: #1c2027; --key: #232833;
@@ -66,8 +66,8 @@
 <body>
 <div class="calc">
   <div class="head">
-    <div class="brand">Mechacalculator <small>calculs exacts — mechacut</small></div>
-    <button class="mode-btn" id="modeBtn" onclick="toggleSci()">scientifique</button>
+    <div class="brand">Mechacalculator <small>exact math — mechacut</small></div>
+    <button class="mode-btn" id="modeBtn" onclick="toggleSci()">scientific</button>
   </div>
 
   <div class="screen">
@@ -77,7 +77,7 @@
     <div class="badge" id="badge"></div>
   </div>
 
-  <!-- rangée scientifique (masquée par défaut) -->
+  <!-- scientific row (hidden by default) -->
   <div class="sci" id="sci">
     <button class="key fn" onclick="fn('sin(')">sin</button>
     <button class="key fn" onclick="fn('cos(')">cos</button>
@@ -126,7 +126,7 @@
   </div>
 
   <div class="hist" id="hist"></div>
-  <a class="foot" href="/agent/manifest" target="_blank">mechacut.studio · calculs exacts, rien stocké</a>
+  <a class="foot" href="/agent/manifest" target="_blank">mechacut.studio · exact math, nothing stored</a>
 </div>
 
 <script>
@@ -158,10 +158,10 @@
     const btn = document.getElementById("modeBtn");
     sci.classList.toggle("show");
     btn.classList.toggle("on");
-    btn.textContent = sci.classList.contains("show") ? "simple" : "scientifique";
+    btn.textContent = sci.classList.contains("show") ? "simple" : "scientific";
   }
 
-  // raccourcis clavier
+  // keyboard shortcuts
   document.addEventListener("keydown", function(e) {
     const k = e.key;
     if (/^[0-9]$/.test(k)) { fn(k); e.preventDefault(); }
@@ -183,7 +183,7 @@
     const resEl = document.getElementById("result");
     const decEl = document.getElementById("decimal");
     const badgeEl = document.getElementById("badge");
-    // normaliser les symboles d'affichage vers l'expression compréhensible
+    // normalize display symbols into the parseable expression
     let body = subject.replace(/×/g, "*").replace(/÷/g, "/").replace(/−/g, "-");
     try {
       const r = await fetch("/api/v1/mecha/scientific-calc", {
@@ -196,26 +196,26 @@
         resEl.className = "result";
         resEl.textContent = j.value;
         decEl.textContent = j.decimal && j.decimal !== j.value ? "≈ " + j.decimal : "";
-        badgeEl.textContent = (j.kind || "") + (j.exact === false ? " · approximatif" : " · exact");
+        badgeEl.textContent = (j.kind || "") + (j.exact === false ? " · approximate" : " · exact");
         pushHist(subject + " = " + j.value);
       } else {
         resEl.className = "result err";
-        const msg = j.errors && j.errors[0] ? j.errors[0].message : (j.error || "erreur");
+        const msg = j.errors && j.errors[0] ? j.errors[0].message : (j.error || "error");
         resEl.textContent = shortErr(msg);
         decEl.textContent = "";
         badgeEl.textContent = "";
       }
     } catch (e) {
       resEl.className = "result err";
-      resEl.textContent = "réseau / service indisponible";
+      resEl.textContent = "network / service unavailable";
     }
   }
 
   function shortErr(m) {
-    // retire le préfixe redondant, garde le nom du refus
+    // strip the redundant prefix, keep the refusal name
     const s = String(m).replace(/^mecha_scientific_calc:\s*/, "");
-    const map = { parse_error: "expression invalide", division_by_zero: "division par zéro",
-                  domain_error: "hors domaine", check_failed: "vérification échouée" };
+    const map = { parse_error: "invalid expression", division_by_zero: "division by zero",
+                  domain_error: "out of domain", check_failed: "check failed" };
     for (const [k, v] of Object.entries(map)) {
       if (s.includes(k)) return v;
     }
