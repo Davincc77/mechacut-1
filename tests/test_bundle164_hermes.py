@@ -121,3 +121,29 @@ def test_determinism_same_bytes():
     _, b2 = _post("/api/v1/check/partial", payload)
     assert b1["sha256"] == b2["sha256"]
     assert b1 == b2
+
+
+# --------------------------------------------- routeur FR/PT (b164-lecon)
+# La phrase NUE que l'utilisateur tape réellement — « résultat partiel » /
+# « resultado parcial » — doit router check_partial TOP1. Avant le fix, le
+# mot « partiel » (3 pts) seul restait SOUS le plancher 4, « résultat » ne
+# portait pas la surface FR dans le hay (leçon b115 : le stemmeur est
+# superficiel, le hay porte les FORMES DE SURFACE, jamais une hypothèse de
+# racine). Attendu calculé à la main : resultat(3)+partiel(3)=6 et
+# resultado(3)+parcial(3)=6, au-dessus du plancher.
+def test_route_bare_french_partiel():
+    r = client.get("/route", params={"q": "résultat partiel"})
+    tools = r.json()["tools"]
+    assert tools and tools[0]["tool"] == "check_partial"
+
+
+def test_route_bare_portuguese_parcial():
+    r = client.get("/route", params={"q": "resultado parcial"})
+    tools = r.json()["tools"]
+    assert tools and tools[0]["tool"] == "check_partial"
+
+
+def test_route_french_incomplet():
+    r = client.get("/route", params={"q": "résultat incomplet"})
+    tools = r.json()["tools"]
+    assert tools and tools[0]["tool"] == "check_partial"

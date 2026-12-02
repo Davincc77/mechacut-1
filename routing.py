@@ -1081,7 +1081,8 @@ TABLE = (
      "silently missing fields",
      "partial incomplete missing field result dropped data silent trust "
      "whole answer check shape key expected present absent complet partiel "
-     "champ manquant silencieux resultado incompleto campo ausente"),
+     "champ manquant silencieux resultado incompleto campo ausente "
+     "resultat parcial incomplet"),
     ("extract_facts", "/api/v1/extract/facts", "extract",
      "every money date number url email uuid iban, none lost",
      "extract facts invoice numbers dates amounts urls emails inventory "
