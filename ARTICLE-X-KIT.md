@@ -8,6 +8,13 @@ resolves by name in the Hermes plugin catalog (tier community); the Git
 install was proven 23-11 — the desktop Plugins panel's "Install from Git"
 flow installed and activated the plugin, and the CLI lines below match
 `hermes plugins install`'s own grammar (catalog name, Git URL, or owner/repo).
+NUMBERS 02-12 ~02h: 235 transforms + 12 recipes, suite 2 756 passed (worktree),
+pins 512, prod v1.78.0 — chacun lu live de /agent/manifest et /integrity.json,
+jamais de mémoire. Routeur-only (pas de compteur transform/recette/pin/version) :
+le hay FR/PT de check_partial porte les surfaces nues « résultat partiel » /
+« resultado parcial » / « incomplet » (leçon b115, le stemmeur superficiel tient
+la forme de surface seulement) — la phrase nue route désormais TOP1 au lieu de
+NO_MATCH. +3 tests de régression routeur.
 NUMBERS 01-12 ~20h: 234 transforms + 12 recipes, suite 2 753 passed 2 skipped
 (2 rouges pré-existants attribués : bundle114 artifact worktree latest.json gitignored,
 bundle90 drift registre sœur), pins 512, prod v1.77.0 — chacun lu live de

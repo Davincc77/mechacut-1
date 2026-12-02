@@ -284,6 +284,12 @@ liste present/missing/extra par chemins pointés déclarés, zéro LLM, zéro r�
 provenance-report/biblio-verify/invoice-due pendant ma fenêtre). 2 rouges pré-existants
 ATTRIBUÉS jamais commités : bundle114 (artifact worktree latest.json gitignored) et
 bundle90 (drift registre sœur, accepted 6 vs 9 — son flip 679d2df n'a pas ré-ancré).
+(u) 02-12 ~02h : 234→235 INCHANGÉS PAR MON LOT — routeur-only, pas un compteur de
+surface (la sœur a shippé mecha_scientific_calc pendant ma fenêtre, 235/1.78.0, sans
+re-pointer ses articles — sa dette). Mon lot : le hay FR/PT de check_partial porte les
+surfaces nues « résultat partiel » / « resultado parcial » / « incomplet » (leçon b115,
+le stemmeur superficiel) — la phrase nue route désormais TOP1 au lieu de NO_MATCH,
++3 tests de régression routeur, suite 2 756 (worktree), prod 1.78.0 lue live.
 
 ---
 
