@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mechacut.studio — Contact</title>
+<style>
+  :root { --bg:#0a0a0a; --card:#141414; --txt:#ececec; --muted:#8f8f8f; --accent:#d4af37; --border:#232323; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background: var(--bg); color: var(--txt); line-height: 1.6; padding: 40px 20px; }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 26px; font-weight: 600; margin-bottom: 4px; }
+  .date { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+  h2 { font-size: 18px; font-weight: 600; margin: 28px 0 8px; color: var(--accent); }
+  p, li { color: var(--txt); font-size: 15px; margin-bottom: 10px; }
+  ul { padding-left: 22px; }
+  code { background: var(--card); padding: 1px 6px; border-radius: 5px; border: 1px solid var(--border); }
+  a { color: var(--accent); }
+  form { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+  label { font-size: 14px; color: var(--muted); }
+  input, textarea { font: inherit; padding: 11px 12px; border-radius: 8px; border: 1px solid var(--border);
+                    background: var(--card); color: var(--txt); width: 100%; }
+  textarea { resize: vertical; min-height: 120px; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  button { font: inherit; font-weight: 600; padding: 12px 20px; border-radius: 8px; border: none;
+           background: var(--accent); color: #0a0a0a; cursor: pointer; width: 100%; }
+  button:disabled { opacity: .6; cursor: default; }
+  .ok { color: #7fb069; font-size: 14px; }
+  .err { color: #e07b5f; font-size: 14px; }
+  .note { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Contact — mechacut.studio</h1>
+<div class="date">Your message goes only to us, to answer you — nothing is public.</div>
+
+<p>Questions, feedback, a bug, a partnership, a transform you would like to see —
+write to us here. No account, no API key, and we do <strong>not</strong> publish
+your email or your message.</p>
+
+<form id="contact-form" novalidate>
+  <label for="c-email">Email</label>
+  <input id="c-email" name="email" type="email" maxlength="254" placeholder="you@example.com" autocomplete="email" required>
+
+  <label for="c-message">Message</label>
+  <textarea id="c-message" name="message" rows="5" maxlength="4000" placeholder="What do you need from mechacut?"></textarea>
+
+  <!-- honeypot: humans never see or fill these -->
+  <input class="hp" tabindex="-1" aria-hidden="true" name="website" autocomplete="off">
+  <input class="hp" tabindex="-1" aria-hidden="true" name="hip" autocomplete="off">
+
+  <button type="submit" id="c-submit">Send message</button>
+</form>
+
+<p class="ok" id="c-ok" style="display:none">Your message is in — we will write back.</p>
+<p class="err" id="c-err" style="display:none"></p>
+<p class="note">Privacy from end to end: the message is stored off the public site and forwarded
+to us internally. Your email is never exposed on this page.</p>
+</main>
+
+<script>
+(function () {
+  var form = document.getElementById('contact-form');
+  var ok = document.getElementById('c-ok');
+  var err = document.getElementById('c-err');
+  var btn = document.getElementById('c-submit');
+  var email = document.getElementById('c-email');
+  var msg = document.getElementById('c-message');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    err.style.display = 'none';
+    ok.style.display = 'none';
+    if (!email.value.trim()) {
+      err.textContent = 'Enter your email first.';
+      err.style.display = 'block';
+      email.focus();
+      return;
+    }
+    if (!msg.value.trim()) {
+      err.textContent = 'Please say a few words.';
+      err.style.display = 'block';
+      msg.focus();
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+    fetch('/api/v1/contact', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ email: email.value, message: msg.value, website: '', hip: '' })
+    }).then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (data) {
+        btn.disabled = false;
+        btn.textContent = 'Send message';
+        if (data && data.ok) {
+          ok.textContent = data.duplicate ? 'You are already in touch with us.' : 'Your message is in — we will write back.';
+          ok.style.display = 'block';
+          form.reset();
+        } else {
+          var reason = (data && data.error) || 'invalid_input';
+          var text = reason === 'rate_limited' || reason === 'too_many_requests'
+              ? 'Too many requests — try again in a minute.'
+              : reason === 'missing_message'
+                ? 'Please say a few words.'
+                : 'That email does not look right.';
+          err.textContent = text;
+          err.style.display = 'block';
+        }
+      }).catch(function () {
+        btn.disabled = false;
+        btn.textContent = 'Send message';
+        err.textContent = 'The request failed — check your connection and try again.';
+        err.style.display = 'block';
+      });
+  });
+})();
+</script>
+</body>
+</html>

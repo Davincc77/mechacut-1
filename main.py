@@ -204,6 +204,7 @@ import difflib
 import hashlib
 from types import SimpleNamespace
 import json
+import os
 import re
 import threading
 import time
@@ -221,6 +222,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 import chart
 import check
 import checkers
+import contact
 import eth as eth_mod
 import ethabi
 import extract
@@ -16869,6 +16871,67 @@ def calculator_page():
     path = Path(__file__).parent / "static" / "calculator.html"
     if not path.exists():
         return HTMLResponse("<h1>calculator not found</h1>", status_code=404)
+    return HTMLResponse(path.read_text())
+
+
+class ContactRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    email: str
+    message: str
+    website: str = ""      # honeypot — humans never fill this
+    hip: str = ""          # second honeypot, same rule
+
+
+@app.post("/api/v1/contact")
+def api_contact(req: ContactRequest, request: Request):
+    """Contact form gateway. Server alone judges the email (checkers.check_email);
+    the request is written append-only to the /data volume (off the public repo,
+    never the author's personal email). Honeypot swallowed silently. No key, no
+    account; rate-limited and capped like the rest of the door."""
+    store = contact.get_store()
+    ip = getattr(request.client, "host", None) or ""
+    out = store.add(req.email, req.message, req.website, ip,
+                    honeypot=(req.website or "") + (req.hip or ""))
+    if not out.get("ok"):
+        return JSONResponse(
+            {"error": out.get("reason", "invalid_input")},
+            status_code=out.get("status", 400))
+    return {"ok": True, "listed": not out.get("duplicate"),
+            "duplicate": bool(out.get("duplicate")), "id": out.get("id")}
+
+
+@app.get("/api/v1/contact/inbox")
+def api_contact_inbox(request: Request, since: str = Query(default="")):
+    """Read unacknowledged contact requests. Gate by CONTACT_ADMIN_TOKEN (server
+    env) — the Mac-side watcher reads this, forwards new contacts by email, then
+    acknowledges. No token -> 401, never a silent leak."""
+    token = os.environ.get("CONTACT_ADMIN_TOKEN", "")
+    got = request.headers.get("x-contact-admin-token", "")
+    if not token or not got or got != token:
+        return JSONResponse({"error": "unauthorized"}, status_code=401)
+    store = contact.get_store()
+    rows = store.inbox(since=(since or None))
+    return {"rows": rows, "total_unacked": len(rows)}
+
+
+@app.post("/api/v1/contact/ack")
+def api_contact_ack(request: Request):
+    """Mark all unacknowledged contact rows as read (called by the watcher after
+    it has forwarded them by email). Same token gate as the inbox read."""
+    token = os.environ.get("CONTACT_ADMIN_TOKEN", "")
+    got = request.headers.get("x-contact-admin-token", "")
+    if not token or not got or got != token:
+        return JSONResponse({"error": "unauthorized"}, status_code=401)
+    store = contact.get_store()
+    n = store.acknowledge()
+    return {"acked": n}
+
+
+@app.get("/contact", response_class=HTMLResponse)
+def contact_page():
+    path = Path(__file__).parent / "static" / "contact.html"
+    if not path.exists():
+        return HTMLResponse("<h1>contact page not found</h1>", status_code=404)
     return HTMLResponse(path.read_text())
 
 
