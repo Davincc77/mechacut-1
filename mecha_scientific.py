@@ -24,6 +24,12 @@ def _sha(s):
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
 
+# Version du MOTEUR (formule + parsing + refus). Chaque résultat la porte pour
+# qu'on puisse rejouer un vieux calcul à l'identique — la règle « pin de
+# version » que CalculatorX a, nous aussi, en petit et intégré au contrat.
+ENGINE_VERSION = "1.0.0"
+
+
 def _canonical(v, decimal_places=20):
     """Rend la forme canonique MATHS d'une valeur sympy + son kind + exact.
 
@@ -578,5 +584,6 @@ def mechacalculator(expr, decimal_places=20, verify=False, complex_mode=False):
         out["verification"] = "contre-vérification demandée et passée"
 
     out["expr"] = expr
+    out["engine_version"] = ENGINE_VERSION
     out["sha256"] = _sha(json.dumps(out, sort_keys=True, ensure_ascii=False))
     return out

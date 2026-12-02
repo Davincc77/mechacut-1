@@ -100,6 +100,15 @@ def test_a1b_point_sans_zero_exact():
     assert j["exact"] is True
 
 
+def test_g0_engine_version_porte():
+    # le résultat porte la version du moteur — traçabilité pour rejouer un vieux
+    # calcul à l'identique (le « pin de version » maison, voir competitive-landscape).
+    r = _post("1 + 1")
+    j = r.json()
+    assert "engine_version" in j
+    assert j["engine_version"] == "1.0.0"
+
+
 def test_a2_symboles_inconnus_parse_error():
     r = _post("abc")
     assert r.status_code == 400
