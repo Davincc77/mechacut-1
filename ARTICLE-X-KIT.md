@@ -8,6 +8,13 @@ resolves by name in the Hermes plugin catalog (tier community); the Git
 install was proven 23-11 — the desktop Plugins panel's "Install from Git"
 flow installed and activated the plugin, and the CLI lines below match
 `hermes plugins install`'s own grammar (catalog name, Git URL, or owner/repo).
+NUMBERS 02-12 ~08h: 236 transforms + 12 recipes, suite 2 785 passed (worktree),
+pins 515, prod v1.79.0 — chacun lu live de /agent/manifest et /integrity.json,
+jamais de mémoire. money_copycheck (bundle166) ajoute la garde de transcription
+d'un montant : recopié fidèlement ? zéro en trop/en moins (×10/×100), devise
+échangée ($↔€↔R$) ou signe débit/crédit inversé — verdict fermé contre la source,
+zéro fetch/LM. +1 transform (235→236), +3 pins (512→515), +19 tests, version
+1.78.0→1.79.0, MCP 236→237, routing.TABLE 247→248.
 NUMBERS 02-12 ~02h: 235 transforms + 12 recipes, suite 2 756 passed (worktree),
 pins 512, prod v1.78.0 — chacun lu live de /agent/manifest et /integrity.json,
 jamais de mémoire. Routeur-only (pas de compteur transform/recette/pin/version) :
@@ -309,7 +316,7 @@ Une installation, deux skills, **du texte pur** — rien ne s'exécute sur ta
 machine, pas de daemon, pas de serveur MCP obligatoire :
 
 - **mechacut** apprend à ton agent la surface de `mechacut.studio` :
-  **234 transformations déterministes + 12 recettes nommées — et ça grandit** — arrondis,
+  **236 transformations déterministes + 12 recettes nommées — et ça grandit** — arrondis,
   partages d'argent, dates, hashes, conversions, masquage, CSV, cron, QR,
   diff. Sans clé, sans inscription, 30/min. `curl
   https://mechacut.studio/agent/manifest` les liste toutes, aujourd'hui, en

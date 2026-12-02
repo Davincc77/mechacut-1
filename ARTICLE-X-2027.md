@@ -290,6 +290,17 @@ re-pointer ses articles — sa dette). Mon lot : le hay FR/PT de check_partial p
 surfaces nues « résultat partiel » / « resultado parcial » / « incomplet » (leçon b115,
 le stemmeur superficiel) — la phrase nue route désormais TOP1 au lieu de NO_MATCH,
 +3 tests de régression routeur, suite 2 756 (worktree), prod 1.78.0 lue live.
+(v) 02-12 ~08h : 235→236 (money_copycheck, bundle166 — LA GARDE DE TRANSCRIPTION D'UN
+MONTANT : un agent qui recopie un chiffre le corrompt SANS CRASHER — le « 5 000 au lieu
+de 500 » (r/LangChain 1p4u6tj, un zéro ajouté) ou le « +200 % d'un symbole de devise mal
+lu » (r/AI_Agents 1qoidvo, $ lu €). Le tool compare un chiffre ASSERTÉ à sa SOURCE collée
+et rend un verdict fermé CURRENCY_MISMATCH (ISO 4217) | MAGNITUDE_ERROR (facteur puissance
+de 10 exacte) | SIGN_FLIP | MATCH — Decimal, zéro fetch, zéro LM. Q5 : finnum couvre
+SCALE_ERROR/UNIT_CONFUSION mais jamais l'identité de devise ; rounded_figure juge
+l'intervalle d'ARRONDI, money_columns le séparateur d'une MÊME colonne — aucun ne compare
+DEUX montants), prod 1.78.0→1.79.0, suite 2 785, pins 512→515 adds-only, MCP 236→237,
+routing.TABLE 247→248. 4 rouges pré-existants ATTRIBUÉS jamais commités (bundle90 drift
+sœur ×3 + bundle114 artifact worktree latest.json).
 
 ---
 
@@ -303,7 +314,7 @@ keeps building the second word.
 I know what the first word costs, because we priced it.
 
 [mechacut.studio](https://mechacut.studio) is a deterministic transform suite for
-agents: **234 transforms + 12 named chain recipes, and growing**, stateless, keyless at
+agents: **236 transforms + 12 named chain recipes, and growing**, stateless, keyless at
 30 requests/minute. Every response carries its own `sha256`. Every 400 carries the
 field, the expected format and an example — the error is the prompt that fixes the
 next call. And a surface we shipped this week, `/api/v1/router/apply`, takes a
@@ -363,7 +374,7 @@ construit le deuxième mot.
 Le premier mot, on sait ce qu'il coûte : on l'a chiffré.
 
 [mechacut.studio](https://mechacut.studio) est une suite de transforms
-déterministes pour agents : **234 transforms + 12 recettes-chaînes nommées, et ça grandit**,
+déterministes pour agents : **236 transforms + 12 recettes-chaînes nommées, et ça grandit**,
 sans état, 30 requêtes/minute sans clé. Chaque réponse porte son propre
 `sha256`. Chaque 400 porte le champ, le format attendu et un exemple —
 l'erreur est le prompt qui répare l'appel suivant. Et une surface sortie cette
